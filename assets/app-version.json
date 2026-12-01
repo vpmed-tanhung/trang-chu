@@ -1,10 +1,10 @@
 {
-  "version": "2026.12.01.7",
-  "displayVersion": "5.8.22",
-  "updatedAt": "2026-12-01T18:46:16+07:00",
-  "note": "Giữ thông tin nhận diện thuốc và cuộn riêng phần nội dung chuyên môn.",
-  "buildId": "v5.8.22-2026.12.01.7",
+  "version": "2026.12.01.8",
+  "displayVersion": "5.8.23",
+  "updatedAt": "2026-12-01T18:55:11+07:00",
+  "note": "Dùng chung thanh điều hướng khi mở trang chủ và công cụ lâm sàng.",
+  "buildId": "v5.8.23-2026.12.01.8",
   "clinicalDataVersion": "sha256-44a28a13708ac571934c11ee",
-  "previousVersion": "2026.12.01.6",
-  "previousDisplayVersion": "5.8.21"
+  "previousVersion": "2026.12.01.7",
+  "previousDisplayVersion": "5.8.22"
 }

@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const BUILD_VERSION = '2026.12.01.7';
+  const BUILD_VERSION = '2026.12.01.8';
   const IS_INSTALLED_APP = (() => {
     try {
       return new URL(location.href).searchParams.get('vpmed_app') === 'installed' ||
@@ -21,7 +21,7 @@
   });
 
   const CORE_CLINICAL = Object.freeze({
-    styles: ['assets/antibiotic-result-layout.css?v=20260822-renal-layout-v4-large-clean'],
+    styles: ['assets/antibiotic-result-layout.css?v=20261201-shared-header'],
     scripts: [
       'assets/data.js',
       'assets/rx-official-sources.js?v=20260819-rx-official-v1',
@@ -59,7 +59,7 @@
   });
 
   const PHARMACY_LIBRARY = Object.freeze({
-    styles: ['assets/pharmacy-library.css?v=20261121-pdf-direct','assets/pharmacy-home.css?v=20261201-icd'],
+    styles: ['assets/pharmacy-library.css?v=20261201-shared-header','assets/pharmacy-home.css?v=20261201-shared-header'],
     scripts: ['assets/pharmacy-library.js?v=20261201-icd','assets/pharmacy-home.js?v=20261201-portal']
   });
   const FEATURE_BUNDLES = Object.freeze({
