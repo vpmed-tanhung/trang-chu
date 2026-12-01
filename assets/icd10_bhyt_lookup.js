@@ -202,35 +202,52 @@
   }
 
   function icdByCode(code){ return ICD.find(x=>x.code===code || x.codeNoDot===String(code).replace('.','')); }
-  function icdText(x){ return norm([x.code,x.codeNoDot,x.name,x.nameEn,x.block,x.group3,x.chapter].join(' ')); }
-  function searchIcd(terms, limit=36){
-    const list = Array.isArray(terms) ? terms : [terms];
-    const qs = list.map(norm).filter(x=>x.length>1);
-    if(!qs.length) return [];
-    const scored=[];
-    for(const x of ICD){
-      const txt = icdText(x);
-      let score=0;
-      for(const q of qs){
-        if(txt.includes(q)) score += 22 + Math.min(10,q.length/3);
-        const parts=q.split(' ').filter(p=>p.length>2);
-        const matched=parts.filter(p=>txt.includes(p)).length;
-        if(parts.length && matched>=Math.min(2,parts.length)) score += matched*2;
-      }
-      if(score>0){
-        if(/^[A-Z][0-9]{2}\.[0-9]/.test(x.code)) score += 4;
-        if(x.flags && x.flags.length) score -= 3;
-        scored.push({x,score});
-      }
-    }
-    return scored.sort((a,b)=>b.score-a.score || a.x.code.localeCompare(b.x.code)).slice(0,limit).map(s=>s.x);
+  const directPageSize = 20;
+  let directPage = 0;
+  const FLAGS = {
+    excluded: 'Không dùng làm bệnh chính',
+    discouraged: 'Không khuyến khích dùng làm bệnh chính',
+    specific: 'Có mã 4/5 ký tự cụ thể hơn',
+    female: 'Mã chỉ/chủ yếu ở nữ',
+    male: 'Mã chỉ/chủ yếu ở nam',
+    death: 'Chỉ dùng mã hóa nguyên nhân tử vong'
+  };
+  const directIndex = ICD.map(row => {
+    const searchText = norm([row.name,row.nameEn,row.chapter,row.block,row.group3,row.guidance].join(' '));
+    const flags = new Set(row.flags || []);
+    return {row, searchText, flags};
+  });
+
+  function matchesFlag(flags, filter){
+    if(filter==='principal') return ![FLAGS.excluded,FLAGS.discouraged,FLAGS.specific,FLAGS.death].some(flag=>flags.has(flag));
+    if(filter==='sex') return flags.has(FLAGS.female) || flags.has(FLAGS.male);
+    return !filter || flags.has(FLAGS[filter]);
   }
 
-  function renderIcdRows(rows, empty){
-    if(!rows.length) return `<div class="alert">${esc(empty || 'Không tìm thấy ICD phù hợp.')}</div>`;
-    return `<div class="icd-code-grid">${rows.map(x=>{
-      const flag = (x.flags||[]).length ? `<div class="icd-flags">${x.flags.map(f=>`<span>${esc(f)}</span>`).join('')}</div>` : '';
-      return `<article class="icd-code-card"><div><b>${esc(x.code)}</b><strong>${esc(x.name)}</strong></div><small>${esc(x.block)}${x.group3?' · '+esc(x.group3):''}</small>${x.guidance?`<p>${esc(x.guidance)}</p>`:''}${flag}</article>`;
+  function directMatches(){
+    const query = norm($('#icdDirectQ').value);
+    const code = $('#icdDirectQ').value.trim().toUpperCase().replaceAll('.','');
+    const isCode = /^[A-Z]\d[\dA-Z]*$/.test(code);
+    const terms = query.split(' ').filter(Boolean);
+    const filter = $('#icdCodeFlag').value;
+    const chapter = $('#icdCodeChapter').value;
+    const rows = directIndex.filter(({row, searchText, flags}) =>
+      (!chapter || row.chapter===chapter) && matchesFlag(flags,filter)
+      && (isCode ? row.codeNoDot.startsWith(code) : terms.every(term=>searchText.includes(term))));
+    if(isCode) rows.sort((a,b)=>Number(b.row.codeNoDot===code)-Number(a.row.codeNoDot===code));
+    return rows.map(({row})=>row);
+  }
+
+  function renderIcdRows(rows, compact){
+    if(!rows.length) return '<div class="alert">Không tìm thấy mã phù hợp.</div>';
+    return `<div class="icd-code-grid">${rows.map(row=>{
+      const flags = row.flags || [];
+      return `<article class="icd-code-card">
+        <div><b>${esc(row.code)}</b><strong>${esc(row.name)}</strong></div>
+        ${compact ? '' : `<small>${esc([row.chapter,row.block].filter(Boolean).join(' · '))}</small>`}
+        ${flags.length ? `<div class="icd-flags">${flags.map(flag=>`<span>${esc(flag)}</span>`).join('')}</div>` : ''}
+        ${row.guidance ? `<details><summary>Ghi chú mã hóa</summary><p>${esc(row.guidance)}</p></details>` : ''}
+      </article>`;
     }).join('')}</div>`;
   }
 
@@ -378,19 +395,66 @@
   }
 
   function renderDirectSearch(){
-    const q=$('#icdDirectQ')?.value || '';
-    const rows = norm(q).length>1 ? searchIcd(q, 80) : [];
-    const box=$('#icdDirectResults'); if(!box) return;
-    box.innerHTML = norm(q).length>1 ? renderIcdRows(rows, 'Không có mã ICD phù hợp với từ khóa này.') : '<div class="alert">Nhập chẩn đoán, bệnh lý hoặc mã ICD để tìm trực tiếp trong ICD-10 BYT 2026.</div>';
+    const rows = directMatches();
+    const pages = Math.max(1,Math.ceil(rows.length/directPageSize));
+    directPage = Math.max(0,Math.min(directPage,pages-1));
+    const offset = directPage*directPageSize;
+    $('#icdCodeCount').textContent = rows.length.toLocaleString('vi-VN')+' mã phù hợp';
+    $('#icdDirectResults').innerHTML = renderIcdRows(rows.slice(offset,offset+directPageSize),$('#icdCodeDensity').value==='compact');
+    $('#icdDirectResults').scrollTop = 0;
+    $('#icdCodePaging').hidden = pages===1;
+    $('#icdCodePage').textContent = `${directPage+1} / ${pages}`;
+    $('#icdCodePrev').disabled = directPage===0;
+    $('#icdCodeNext').disabled = directPage+1===pages;
+  }
+
+  function checkCode(event){
+    event.preventDefault();
+    const code = $('#icdCheckCode').value.trim().toUpperCase();
+    const row = icdByCode(code);
+    const box = $('#icdCheckResult');
+    if(!row){
+      box.textContent = 'Không tìm thấy mã này trong danh mục đang dùng.';
+      return;
+    }
+    const flags = row.flags || [];
+    const sex = $('#icdCheckSex').value;
+    const record = $('#icdCheckRecord').value;
+    const mismatch = (sex==='m' && flags.includes(FLAGS.female)) || (sex==='f' && flags.includes(FLAGS.male));
+    box.innerHTML = `<strong>${esc(row.code)} · ${esc(row.name)}</strong>
+      ${flags.length ? `<ul>${flags.map(flag=>`<li>${esc(flag)}</li>`).join('')}</ul>` : '<p>Danh mục không gắn cờ hạn chế cho mã này.</p>'}
+      ${mismatch ? '<p>Đối chiếu giới tính trong hồ sơ với ghi chú của mã.</p>' : ''}
+      ${record==='care' && flags.includes(FLAGS.death) ? '<p>Mã này chỉ dùng cho hồ sơ nguyên nhân tử vong.</p>' : ''}
+      <p>Đối chiếu chẩn đoán và quy tắc mã hóa của hồ sơ trước khi chọn mã.</p>`;
+  }
+
+  function setupDirectSearch(){
+    const chapters = [...new Set(ICD.map(row=>row.chapter).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));
+    $('#icdCodeChapter').append(...chapters.map(chapter=>new Option(chapter,chapter)));
+    const buttons = $$('#view-icd10-bhyt [data-icd-panel]');
+    buttons.forEach(button=>button.addEventListener('click',()=>{
+      buttons.forEach(item=>{
+        const active = item===button;
+        item.setAttribute('aria-pressed',String(active));
+        document.getElementById(item.dataset.icdPanel).hidden = !active;
+      });
+    }));
+    const resetPage = ()=>{directPage=0;renderDirectSearch();};
+    $('#icdDirectQ').addEventListener('input',resetPage);
+    ['#icdCodeFlag','#icdCodeChapter'].forEach(selector=>$(selector).addEventListener('change',resetPage));
+    $('#icdCodeDensity').addEventListener('change',renderDirectSearch);
+    $('#icdCodePrev').addEventListener('click',()=>{directPage--;renderDirectSearch();});
+    $('#icdCodeNext').addEventListener('click',()=>{directPage++;renderDirectSearch();});
+    $('#icdCheckForm').addEventListener('submit',checkCode);
+    renderDirectSearch();
   }
 
   function init(){
     if(!$('#view-icd10-bhyt')) return;
-    fillFilters(); renderMedList(); renderMedProfile(); renderDirectSearch();
+    fillFilters(); renderMedList(); renderMedProfile(); setupDirectSearch();
     ['#icdMedQ','#icdMedCat','#icdMedRoute'].forEach(sel=>$(sel)?.addEventListener('input',()=>{const f=medFilter(); if(f.length && !f.some(m=>m.id===selectedMed)) selectedMed=f[0].id; renderMedList(); renderMedProfile();}));
     $('#icdMedCat')?.addEventListener('change',()=>{$('#icdMedQ').dispatchEvent(new Event('input'))});
     $('#icdMedRoute')?.addEventListener('change',()=>{$('#icdMedQ').dispatchEvent(new Event('input'))});
-    $('#icdDirectQ')?.addEventListener('input', renderDirectSearch);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

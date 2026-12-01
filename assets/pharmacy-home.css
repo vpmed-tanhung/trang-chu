@@ -177,7 +177,3 @@ body { background:#f5f8fa; }
 #portal-updates:focus-visible {outline:2px solid #167774;outline-offset:2px}
 .portal-feed-entry {padding:10px 0;border-bottom:1px solid #ccdddd}
 .portal-feed .portal-feed-more {color:#086760;font-weight:700;border:0;margin-top:4px}
-#view-home .portal-reference {max-width:1184px;width:calc(100% - 32px);margin:0 auto 28px;box-sizing:border-box}
-.portal-reference ul {list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px}
-.portal-reference a {display:flex;justify-content:space-between;gap:8px;padding:12px 14px;border:1px solid #ccdddd;border-radius:8px;color:#164c57;text-decoration:none;background:#f5faf9}
-.portal-reference a:hover,.portal-reference a:focus-visible {background:#eaf6f3;border-color:#39847d}

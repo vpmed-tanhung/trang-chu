@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const BUILD_VERSION = '2026.12.01.4';
+  const BUILD_VERSION = '2026.12.01.5';
   const IS_INSTALLED_APP = (() => {
     try {
       return new URL(location.href).searchParams.get('vpmed_app') === 'installed' ||
@@ -59,8 +59,8 @@
   });
 
   const PHARMACY_LIBRARY = Object.freeze({
-    styles: ['assets/pharmacy-library.css?v=20261121-pdf-direct','assets/pharmacy-home.css?v=20261201-feed'],
-    scripts: ['assets/pharmacy-library.js?v=20261201-feed','assets/pharmacy-home.js?v=20261201-portal']
+    styles: ['assets/pharmacy-library.css?v=20261121-pdf-direct','assets/pharmacy-home.css?v=20261201-icd'],
+    scripts: ['assets/pharmacy-library.js?v=20261201-icd','assets/pharmacy-home.js?v=20261201-portal']
   });
   const FEATURE_BUNDLES = Object.freeze({
     home: PHARMACY_LIBRARY,
@@ -152,7 +152,7 @@
       ]
     },
     'icd10-bhyt': {
-      styles: [],
+      styles: ['assets/icd-workspace.css?v=20261201-icd'],
       scripts: [
         'assets/data.js',
         'assets/inpatient_medicines_20260707.js?v=20261118-stock-ids',
@@ -160,7 +160,7 @@
         'assets/icd10_verified_profiles_20260710.js',
         'assets/infusion_guide_update_20260709.js',
         'assets/icd10_byt2026_data.js?v=20260824-icd10-bhyt-enable-v1',
-        'assets/icd10_bhyt_lookup.js?v=20261118-stock-ids'
+        'assets/icd10_bhyt_lookup.js?v=20261201-icd'
       ]
     }
   });

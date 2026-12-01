@@ -2,7 +2,7 @@
 <html lang="vi" class="vpmed-auth-checking">
 <head>
   <meta charset="utf-8">
-  <meta name="vpmed-build-version" content="2026.12.01.4">
+  <meta name="vpmed-build-version" content="2026.12.01.5">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#075f9f">
   <meta name="application-name" content="VPMED Dược lâm sàng">
@@ -172,7 +172,7 @@
     <section class="portal" id="home" aria-labelledby="portal-title">
       <div class="portal-wrap">
         <div class="portal-main">
-          <h1 id="portal-title">Tra cứu Dược lâm sàng</h1>
+          <h1 id="portal-title">Tra cứu</h1>
           <label class="portal-search"><span aria-hidden="true">⌕</span><input id="portal-query" type="search" aria-label="Tìm thuốc, công cụ hoặc tài liệu" placeholder="Tìm tài liệu, bản tin…" autocomplete="off"></label>
           <div id="portal-results" hidden></div>
           <div data-internal-only><div class="portal-heading"><h2>Công cụ thường dùng</h2><button type="button" data-view="home" data-scroll-target="cong-cu-lam-sang">Tất cả công cụ →</button></div>
@@ -230,20 +230,6 @@
         <a class="library-hub-card library-hub-card--guide" href="#huong-dan-su-dung" data-open="huong-dan-su-dung"><span aria-hidden="true">📖</span><span><strong>Hướng dẫn sử dụng</strong><small>Quy trình và hướng dẫn thao tác.</small><em data-library-count="guide">Xem tài liệu</em></span><span class="library-hub-arrow" aria-hidden="true">→</span></a>
       </div>
     </section>
-    <section class="section-card pharmacy-library portal-reference" aria-labelledby="portal-reference-title">
-      <div class="library-heading"><h2 id="portal-reference-title">Tra cứu tại Y Học Lâm Sàng</h2></div>
-      <ul>
-        <li><a href="https://www.yhoclamsang.net/bai-y-khoa/" target="_blank" rel="noopener noreferrer">Bài giảng và chuyên đề <span aria-hidden="true">↗</span></a></li>
-        <li><a href="https://www.yhoclamsang.net/medipharm-clinical-suite/" target="_blank" rel="noopener noreferrer">Công cụ lâm sàng <span aria-hidden="true">↗</span></a></li>
-        <li><a href="https://www.yhoclamsang.net/tu-dien-y-khoa-app/" target="_blank" rel="noopener noreferrer">Từ điển và tiếng Anh y khoa <span aria-hidden="true">↗</span></a></li>
-        <li><a href="https://www.yhoclamsang.net/medipharm/" target="_blank" rel="noopener noreferrer">Phác đồ chẩn đoán và điều trị <span aria-hidden="true">↗</span></a></li>
-        <li><a href="https://www.yhoclamsang.net/Medical_test/" target="_blank" rel="noopener noreferrer">Trắc nghiệm y khoa <span aria-hidden="true">↗</span></a></li>
-        <li><a href="https://www.yhoclamsang.net/phan-tich-khi-mau-app/" target="_blank" rel="noopener noreferrer">Phân tích khí máu <span aria-hidden="true">↗</span></a></li>
-        <li><a href="https://www.yhoclamsang.net/clinical-qa/" target="_blank" rel="noopener noreferrer">Hỏi đáp lâm sàng <span aria-hidden="true">↗</span></a></li>
-        <li><a href="https://www.yhoclamsang.net/medical-spotlines/" target="_blank" rel="noopener noreferrer">Tạp chí y khoa <span aria-hidden="true">↗</span></a></li>
-      </ul>
-    </section>
-
     <section class="home-section home-tools-section" id="cong-cu-lam-sang" aria-labelledby="home-tools-title" data-internal-only>
       <span class="home-eyebrow">Hỗ trợ thực hành</span>
       <div class="home-section-heading"><h2 id="home-tools-title" class="home-section-title" data-home-content="toolsTitle">Công cụ lâm sàng</h2><button type="button" class="home-editor-button" data-home-edit="headings" hidden>✎ Chỉnh sửa</button></div>
@@ -885,8 +871,51 @@ Bảng này dùng cho đơn vị quen tính liều theo mCi/kg. Có thể đối
     <div class="back-home-wrap">
       <button type="button" class="back-home-btn" data-go="home" aria-label="Quay lại Trang chủ"><span aria-hidden="true">←</span> Quay lại Trang chủ</button>
     </div>
-    <div class="page-title"><div><span class="kicker">BHYT · ICD-10 · Kho nội trú</span><h1>ICD-10 theo thuốc nội trú</h1><p>Tìm thuốc trong kho nội trú, rà soát liều dùng, cách dùng, chỉ định, chống chỉ định, tốc độ truyền, tương tác và gợi ý ICD-10 phù hợp để đối chiếu hồ sơ bệnh án.</p></div></div>
-    <section class="section-card compact icd10-card">
+    <div class="page-title"><div><h1>Tra cứu ICD-10</h1></div></div>
+    <nav class="icd-workspace-nav" aria-label="Công cụ ICD-10">
+      <button type="button" class="btn btn-soft" data-icd-panel="icd-codes" aria-controls="icd-codes" aria-pressed="true">Mã bệnh</button>
+      <button type="button" class="btn btn-soft" data-icd-panel="icd-stock" aria-controls="icd-stock" aria-pressed="false">Thuốc nội trú</button>
+      <button type="button" class="btn btn-soft" data-icd-panel="icd-references" aria-controls="icd-references" aria-pressed="false">Nguồn mã hóa</button>
+    </nav>
+    <div class="icd-workspace" id="icd-codes">
+      <section class="section-card compact icd10-card icd-search-panel" aria-labelledby="icd-search-title">
+        <h2 id="icd-search-title">Tìm mã bệnh</h2>
+        <label class="icd-direct-label">Mã ICD-10 hoặc tên bệnh
+          <input id="icdDirectQ" type="search" autocomplete="off" placeholder="Ví dụ: I10, U071, tăng huyết áp">
+        </label>
+        <div class="icd-refine">
+          <label>Trạng thái mã<select id="icdCodeFlag">
+            <option value="">Tất cả</option>
+            <option value="principal">Không có cờ hạn chế bệnh chính</option>
+            <option value="excluded">Không dùng làm bệnh chính</option>
+            <option value="discouraged">Không khuyến khích làm bệnh chính</option>
+            <option value="specific">Có mã cụ thể hơn</option>
+            <option value="sex">Có ghi chú về giới tính</option>
+            <option value="death">Chỉ dùng mã hóa tử vong</option>
+          </select></label>
+          <label>Chương bệnh<select id="icdCodeChapter"><option value="">Tất cả chương</option></select></label>
+          <label>Hiển thị<select id="icdCodeDensity"><option value="detail">Đầy đủ</option><option value="compact">Gọn</option></select></label>
+        </div>
+        <p class="icd-result-count" id="icdCodeCount" role="status"></p>
+        <div id="icdDirectResults" class="icd-direct-results" role="region" aria-label="Kết quả tra cứu mã bệnh" tabindex="0"></div>
+        <div class="icd-paging" id="icdCodePaging" hidden>
+          <button type="button" class="btn btn-soft" id="icdCodePrev">Trang trước</button>
+          <span id="icdCodePage"></span>
+          <button type="button" class="btn btn-soft" id="icdCodeNext">Trang sau</button>
+        </div>
+      </section>
+      <aside class="section-card compact icd10-card icd-check-panel" aria-labelledby="icd-check-title">
+        <h2 id="icd-check-title">Kiểm tra mã bệnh chính</h2>
+        <form id="icdCheckForm">
+          <label>Mã ICD-10<input id="icdCheckCode" type="text" autocomplete="off" placeholder="Ví dụ: I10" required></label>
+          <label>Giới tính<select id="icdCheckSex"><option value="">Không xét</option><option value="m">Nam</option><option value="f">Nữ</option></select></label>
+          <label>Loại hồ sơ<select id="icdCheckRecord"><option value="care">Khám, chữa bệnh</option><option value="death">Nguyên nhân tử vong</option></select></label>
+          <button type="submit" class="btn btn-primary">Kiểm tra</button>
+        </form>
+        <div id="icdCheckResult" aria-live="polite"></div>
+      </aside>
+    </div>
+    <section class="section-card compact icd10-card" id="icd-stock" hidden>
       <div class="section-heading"><div><span class="kicker">Bổ sung danh mục ngày 18/11/2026</span><h2>Tìm thuốc trong kho nội trú</h2></div><span id="icdMedCount" class="result-chip">0 thuốc</span></div>
       <div class="icd-filter-grid">
         <label>Tìm tên thuốc, hoạt chất, mã thuốc, ID hoặc SĐK<input id="icdMedQ" placeholder="Ví dụ: Minicef, MINI001, 37470"></label>
@@ -903,12 +932,7 @@ Bảng này dùng cho đơn vị quen tính liều theo mCi/kg. Có thể đối
         <div class="icd-profile" id="icdMedProfile"></div>
       </div>
     </section>
-    <section class="section-card compact icd10-card">
-      <div class="section-heading"><div><span class="kicker">Tra cứu ICD-10 trực tiếp</span><h2>Tìm theo chẩn đoán thực tế</h2></div></div>
-      <label class="icd-direct-label">Nhập mã ICD, tên bệnh hoặc từ khóa chẩn đoán<input id="icdDirectQ" placeholder="Ví dụ: viêm phổi, viêm bàng quang, nhiễm khuẩn huyết, K83.0..."></label>
-      <div id="icdDirectResults" class="icd-direct-results"></div>
-    </section>
-    <section class="section-card compact icd10-card">
+    <section class="section-card compact icd10-card" id="icd-references" hidden>
       <div class="section-heading"><div><span class="kicker">Căn cứ pháp lý</span><h2>Nguồn dữ liệu ICD-10</h2></div></div>
       <div class="source-grid">
         <article class="source-card"><div>📄</div><h3><a class="source-title-link" target="_blank" rel="noopener noreferrer" href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/4/06-byt.pdf">Thông tư 06/2026/TT-BYT – Mã hóa bệnh tật, nguyên nhân tử vong theo ICD-10 <span class="source-link-icon" aria-hidden="true">↗</span></a></h3><p>Cổng Thông tin điện tử Chính phủ. Hiệu lực từ 01/07/2026; khoản 2, khoản 3 Điều 5 hiệu lực từ 01/06/2026.</p></article>
@@ -1069,7 +1093,7 @@ Bảng này dùng cho đơn vị quen tính liều theo mCi/kg. Có thể đối
 </dialog>
 
 <footer class="site-footer">
-  <div>© 2026 Khoa Dược · Bệnh viện VPMED Tân Hưng <span id="vpmedLatestVersion" class="site-version" aria-live="polite">· v5.8.19</span></div>
+  <div>© 2026 Khoa Dược · Bệnh viện VPMED Tân Hưng <span id="vpmedLatestVersion" class="site-version" aria-live="polite">· v5.8.20</span></div>
   <div><a class="nav-evaluation" href="phieu-danh-gia.html" target="_blank" rel="noopener">Phiếu đánh giá phần mềm</a> · <a href="https://www.facebook.com/KhoaDuoc.VPMEDTanHung/" target="_blank" rel="noopener noreferrer">Facebook</a> · Công cụ hỗ trợ, không thay thế đánh giá lâm sàng.</div>
   <details class="site-policy" id="sitePolicy">
     <summary>Chính sách sử dụng và minh bạch nguồn</summary>
@@ -1087,7 +1111,7 @@ Bảng này dùng cho đơn vị quen tính liều theo mCi/kg. Có thể đối
 </footer>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3" integrity="sha384-l8ah+VgaWtk1mvOe9VC+OirC6qHFF4yH7l7mKRidV9MSti3E9F463bMp6ZVN4kuC" crossorigin="anonymous"></script>
 <script defer src="assets/vpmed-access.js?v=20261118-guest-logout"></script>
-<script defer src="assets/platform-shell.js?v=20261201-feed"></script>
+<script defer src="assets/platform-shell.js?v=20261201-icd"></script>
 <script defer src="assets/disclaimer-gate.js?v=20260822-disclaimer-gate-v1"></script>
 <script defer src="assets/update-notifier.js?v=20261118-major-only"></script>
 </body>

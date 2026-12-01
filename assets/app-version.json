@@ -1,10 +1,10 @@
 {
-  "version": "2026.12.01.4",
-  "displayVersion": "5.8.19",
-  "updatedAt": "2026-12-01T18:15:20+07:00",
-  "note": "Cuộn xem tin cũ trong mục Cảnh giác dược và mở nguồn Y Học Lâm Sàng.",
-  "buildId": "v5.8.19-2026.12.01.4",
-  "clinicalDataVersion": "sha256-68f2f03322be2ec4fe7b5310",
-  "previousVersion": "2026.12.01.2",
-  "previousDisplayVersion": "5.8.17"
+  "version": "2026.12.01.5",
+  "displayVersion": "5.8.20",
+  "updatedAt": "2026-12-01T18:25:43+07:00",
+  "note": "Tra cứu ICD-10 theo mã bệnh, bộ lọc và kiểm tra mã bệnh chính.",
+  "buildId": "v5.8.20-2026.12.01.5",
+  "clinicalDataVersion": "sha256-ec2138e760b6c0241bff6fd9",
+  "previousVersion": "2026.12.01.4",
+  "previousDisplayVersion": "5.8.19"
 }

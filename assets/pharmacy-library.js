@@ -469,6 +469,7 @@
   async function openMedicine(medicine) {
     await window.VPMED_PLATFORM.openFeature('icd10-bhyt');
     if (!$('view-icd10-bhyt').classList.contains('active')) return;
+    document.querySelector('[data-icd-panel="icd-stock"]').click();
     $('icdMedCat').value = '';
     $('icdMedRoute').value = '';
     $('icdMedQ').value = medicine.code || medicine.name;
