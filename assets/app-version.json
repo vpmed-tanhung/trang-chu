@@ -1,10 +1,10 @@
 {
-  "version": "2026.12.01.5",
-  "displayVersion": "5.8.20",
-  "updatedAt": "2026-12-01T18:25:43+07:00",
-  "note": "Tra cứu ICD-10 theo mã bệnh, bộ lọc và kiểm tra mã bệnh chính.",
-  "buildId": "v5.8.20-2026.12.01.5",
-  "clinicalDataVersion": "sha256-ec2138e760b6c0241bff6fd9",
-  "previousVersion": "2026.12.01.4",
-  "previousDisplayVersion": "5.8.19"
+  "version": "2026.12.01.6",
+  "displayVersion": "5.8.21",
+  "updatedAt": "2026-12-01T18:37:08+07:00",
+  "note": "Đồng bộ cách trình bày Thuốc nội trú với tab Tra cứu mã bệnh ICD-10.",
+  "buildId": "v5.8.21-2026.12.01.6",
+  "clinicalDataVersion": "sha256-68ece42ac33ff27aa9b321a7",
+  "previousVersion": "2026.12.01.5",
+  "previousDisplayVersion": "5.8.20"
 }

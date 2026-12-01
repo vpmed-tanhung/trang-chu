@@ -31,3 +31,20 @@
 }
 #view-icd10-bhyt .icd-direct-results {max-height:52vh;overflow:auto;scrollbar-gutter:stable;padding:2px}
 #view-icd10-bhyt .icd-direct-results:focus-visible {outline:2px solid #126b67;outline-offset:2px}
+
+#icd-stock .icd-stock-result {
+  width:100%;font:inherit;text-align:left;cursor:pointer;
+}
+#icd-stock .icd-stock-result[aria-pressed="true"] {
+  background:#ecf7f5;border-color:#26847c;
+}
+#icd-stock .icd-stock-result:focus-visible {outline:2px solid #126b67;outline-offset:-2px}
+#icd-stock .icd-stock-result b {flex:none;font-size:.75rem}
+#icd-stock .icd-stock-result strong {min-width:0}
+#icd-stock .icd-stock-profile {overflow-wrap:anywhere}
+#icd-stock .icd-stock-profile .icd-clinical-grid {grid-template-columns:minmax(0,1fr)}
+#icd-stock .icd-stock-warning {margin-top:12px}
+#icd-med-profile-title {scroll-margin-top:130px}
+@media(max-width:460px) {
+  #icd-stock .icd-stock-result > div {flex-wrap:wrap;gap:6px}
+}

@@ -1,8 +1,8 @@
 'use strict';
 
-const APP_VERSION = '2026.12.01.5';
+const APP_VERSION = '2026.12.01.6';
 const NAVIGATION_CACHE_RECOVERY_BUILD = '2026.11.18.82';
-const CLINICAL_DATA_VERSION = 'sha256-ec2138e760b6c0241bff6fd9';
+const CLINICAL_DATA_VERSION = 'sha256-68ece42ac33ff27aa9b321a7';
 const APP_SHELL_CACHE = `vpmed-shell-${APP_VERSION}`;
 const RUNTIME_CACHE = `vpmed-runtime-${APP_VERSION}`;
 const CLINICAL_WEB_CACHE_PREFIX = 'vpmed-clinical-web-';
@@ -31,7 +31,7 @@ const APP_SHELL = [
   './assets/navy-theme.css?v=20260828-original-colors-pulse-v2',
   './assets/vpmed-access.js?v=20261118-guest-logout',
   './assets/vpmed-access.js?v=20261120-pdf-tab',
-  './assets/platform-shell.js?v=20261201-icd',
+  './assets/platform-shell.js?v=20261201-stock',
   './assets/pharmacy-library.css?v=20261121-pdf-direct',
   './assets/pharmacy-library.js?v=20261201-icd',
   './assets/pharmacy-pdf.js?v=20261120-pdf-recovery',

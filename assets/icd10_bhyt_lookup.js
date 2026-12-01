@@ -13,7 +13,9 @@
   const isInjectable = r => /tiem|truyen/.test(norm(r));
   const arr = v => Array.isArray(v) ? v.filter(Boolean) : (v ? [v] : []);
   const uniq = xs => [...new Set(xs.filter(Boolean))];
-  let selectedMed = MEDS[0]?.id || null;
+  const resultsPageSize = 20;
+  let medicationPage = 0;
+  let selectedMed = MEDS[0]?.id ?? null;
 
   function canonicalActive(s){
     return norm(String(s || '')
@@ -30,7 +32,7 @@
     const q = norm($('#icdMedQ')?.value || '');
     const cat = $('#icdMedCat')?.value || '';
     const route = $('#icdMedRoute')?.value || '';
-    return MEDS.filter(m => (!cat || m.category===cat) && (!route || m.route===route) && (!q || norm(makeMedText(m)).includes(q))).slice(0,120);
+    return MEDS.filter(m => (!cat || m.category===cat) && (!route || m.route===route) && (!q || norm(makeMedText(m)).includes(q)));
   }
   function fillFilters(){
     const cat = $('#icdMedCat'), route = $('#icdMedRoute');
@@ -202,7 +204,6 @@
   }
 
   function icdByCode(code){ return ICD.find(x=>x.code===code || x.codeNoDot===String(code).replace('.','')); }
-  const directPageSize = 20;
   let directPage = 0;
   const FLAGS = {
     excluded: 'Không dùng làm bệnh chính',
@@ -369,19 +370,41 @@
     return `<details class="icd-source-compact"><summary>Nguồn chuyên môn đã đối chiếu</summary><ul>${sources.map(s=>`<li>${s.url?`<a target="_blank" rel="noopener" href="${esc(s.url)}">${esc(s.title||s.url)}</a>`:esc(s.title||'Nguồn chuyên môn')}</li>`).join('')}</ul>${profile?.scope?`<p class="icd-source-scope"><b>Phạm vi áp dụng:</b> ${esc(profile.scope)}</p>`:''}</details>`;
   }
 
+  function updatePaging(prefix, page, pageCount){
+    document.getElementById(prefix+'Paging').hidden = pageCount===1;
+    document.getElementById(prefix+'Page').textContent = `${page+1} / ${pageCount}`;
+    document.getElementById(prefix+'Prev').disabled = page===0;
+    document.getElementById(prefix+'Next').disabled = page+1===pageCount;
+  }
+
   function renderMedList(){
-    const box=$('#icdMedList'); if(!box) return;
-    const f=medFilter();
-    $('#icdMedCount') && ($('#icdMedCount').textContent = `${MEDS.length} thuốc/khoản mục, hiển thị ${f.length}`);
-    box.innerHTML = f.map(m=>`<button class="icd-med-item ${m.id===selectedMed?'active':''}" data-mid="${m.id}"><b>${esc(m.name)}</b><span>${esc(m.active || 'Chưa có hoạt chất')}</span><small>${esc([m.strength,m.route,m.regNumber].filter(Boolean).join(' · '))}</small></button>`).join('') || '<div class="alert">Không tìm thấy thuốc phù hợp.</div>';
-    $$('.icd-med-item').forEach(b=>b.addEventListener('click',()=>{selectedMed=+b.dataset.mid;renderMedList();renderMedProfile();}));
+    const box = $('#icdMedList');
+    const rows = medFilter();
+    const pages = Math.max(1,Math.ceil(rows.length/resultsPageSize));
+    medicationPage = Math.max(0,Math.min(medicationPage,pages-1));
+    const offset = medicationPage*resultsPageSize;
+    const visibleRows = rows.slice(offset,offset+resultsPageSize);
+    if(!visibleRows.some(med=>med.id===selectedMed)) selectedMed = visibleRows[0]?.id ?? null;
+    $('#icdMedCount').textContent = rows.length.toLocaleString('vi-VN')+' thuốc phù hợp';
+    const compact = $('#icdMedDensity').value==='compact';
+    box.innerHTML = visibleRows.length ? `<div class="icd-code-grid">${visibleRows.map(med=>{
+      const code = med.code || arr(med.ids)[0] || med.regNumber;
+      const summary = [med.active,med.strength].filter(Boolean).join(' · ');
+      return `<button type="button" class="icd-code-card icd-stock-result" data-mid="${esc(med.id)}" aria-pressed="${med.id===selectedMed}" aria-controls="icdMedProfile">
+        <div>${code ? `<b>${esc(code)}</b>` : ''}<strong>${esc(med.name)}</strong></div>
+        ${summary ? `<small>${esc(summary)}</small>` : ''}
+        ${compact ? '' : `<small>${esc([med.route,med.category,med.regNumber].filter(Boolean).join(' · '))}</small>`}
+      </button>`;
+    }).join('')}</div>` : '<div class="alert">Không tìm thấy thuốc phù hợp.</div>';
+    box.scrollTop = 0;
+    updatePaging('icdMed',medicationPage,pages);
+    renderMedProfile();
   }
 
   function renderMedProfile(){
     const box=$('#icdMedProfile'); if(!box) return;
-    const med = MEDS.find(m=>m.id===selectedMed) || medFilter()[0] || MEDS[0];
-    if(!med){ box.innerHTML='<div class="alert">Chưa có dữ liệu thuốc.</div>'; return; }
-    selectedMed = med.id;
+    const med = MEDS.find(m=>m.id===selectedMed);
+    if(!med){ box.innerHTML='<div class="alert">Chưa có thuốc phù hợp để hiển thị hồ sơ.</div>'; return; }
     const profile = findClinicalProfile(med);
     const displayActive = profile?.active || med.active || 'Chưa có';
     const displayRoute = profile?.productRoute || med.route || 'Chưa có';
@@ -396,16 +419,13 @@
 
   function renderDirectSearch(){
     const rows = directMatches();
-    const pages = Math.max(1,Math.ceil(rows.length/directPageSize));
+    const pages = Math.max(1,Math.ceil(rows.length/resultsPageSize));
     directPage = Math.max(0,Math.min(directPage,pages-1));
-    const offset = directPage*directPageSize;
+    const offset = directPage*resultsPageSize;
     $('#icdCodeCount').textContent = rows.length.toLocaleString('vi-VN')+' mã phù hợp';
-    $('#icdDirectResults').innerHTML = renderIcdRows(rows.slice(offset,offset+directPageSize),$('#icdCodeDensity').value==='compact');
+    $('#icdDirectResults').innerHTML = renderIcdRows(rows.slice(offset,offset+resultsPageSize),$('#icdCodeDensity').value==='compact');
     $('#icdDirectResults').scrollTop = 0;
-    $('#icdCodePaging').hidden = pages===1;
-    $('#icdCodePage').textContent = `${directPage+1} / ${pages}`;
-    $('#icdCodePrev').disabled = directPage===0;
-    $('#icdCodeNext').disabled = directPage+1===pages;
+    updatePaging('icdCode',directPage,pages);
   }
 
   function checkCode(event){
@@ -449,12 +469,29 @@
     renderDirectSearch();
   }
 
+  function setupMedicationSearch(){
+    fillFilters();
+    const resetPage = ()=>{medicationPage=0;renderMedList();};
+    $('#icdMedQ').addEventListener('input',resetPage);
+    ['#icdMedCat','#icdMedRoute'].forEach(selector=>$(selector).addEventListener('change',resetPage));
+    $('#icdMedDensity').addEventListener('change',renderMedList);
+    $('#icdMedPrev').addEventListener('click',()=>{medicationPage--;renderMedList();});
+    $('#icdMedNext').addEventListener('click',()=>{medicationPage++;renderMedList();});
+    $('#icdMedList').addEventListener('click',event=>{
+      const button = event.target.closest('button[data-mid]');
+      if(!button) return;
+      selectedMed = Number(button.dataset.mid);
+      $$('#icdMedList [data-mid]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+      renderMedProfile();
+      if(window.matchMedia('(max-width:850px)').matches) $('#icd-med-profile-title').focus();
+    });
+    renderMedList();
+  }
+
   function init(){
     if(!$('#view-icd10-bhyt')) return;
-    fillFilters(); renderMedList(); renderMedProfile(); setupDirectSearch();
-    ['#icdMedQ','#icdMedCat','#icdMedRoute'].forEach(sel=>$(sel)?.addEventListener('input',()=>{const f=medFilter(); if(f.length && !f.some(m=>m.id===selectedMed)) selectedMed=f[0].id; renderMedList(); renderMedProfile();}));
-    $('#icdMedCat')?.addEventListener('change',()=>{$('#icdMedQ').dispatchEvent(new Event('input'))});
-    $('#icdMedRoute')?.addEventListener('change',()=>{$('#icdMedQ').dispatchEvent(new Event('input'))});
+    setupMedicationSearch();
+    setupDirectSearch();
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
