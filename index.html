@@ -2,7 +2,7 @@
 <html lang="vi" class="vpmed-auth-checking">
 <head>
   <meta charset="utf-8">
-  <meta name="vpmed-build-version" content="2026.12.01.2">
+  <meta name="vpmed-build-version" content="2026.12.01.4">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#075f9f">
   <meta name="application-name" content="VPMED Dược lâm sàng">
@@ -179,7 +179,12 @@
           <div class="portal-shortcuts"><button type="button" data-open="prescription-check"><strong>Rà soát đơn BHYT</strong><small>Đơn ngoại trú</small></button><button type="button" data-open="inpatient-order"><strong>Y lệnh nội trú</strong><small>Phân tích sử dụng thuốc</small></button><button type="button" data-open="dose"><strong>Chỉnh liều suy thận</strong><small>CrCl và eGFR</small></button><button type="button" data-view="interactions"><strong>Tra tương tác thuốc</strong><small>Danh mục tương tác</small></button></div></div>
           <div class="portal-public" data-guest-only><a href="#huong-dan-su-dung">Hướng dẫn sử dụng →</a><a href="#ban-tin">Bản tin Dược →</a></div>
         </div>
-        <aside class="portal-feed"><h2 data-internal-only>Cảnh báo dược</h2><h2 data-guest-only>Bản tin Dược mới</h2><div id="portal-updates"></div></aside>
+        <aside class="portal-feed" aria-label="Tin mới của Khoa Dược">
+          <h2 data-internal-only>Cảnh giác dược</h2>
+          <h2 data-guest-only>Bản tin Dược mới</h2>
+          <div id="portal-updates" role="region" aria-label="Danh sách tin theo ngày" tabindex="0"></div>
+          <button type="button" class="portal-feed-more" data-open="pharmacovigilance" data-internal-only>Xem toàn bộ cảnh giác dược →</button>
+        </aside>
       </div>
     </section>
     <section class="home-responsibility-note home-responsibility-note--compact" aria-label="Tuyên bố trách nhiệm">
@@ -225,6 +230,20 @@
         <a class="library-hub-card library-hub-card--guide" href="#huong-dan-su-dung" data-open="huong-dan-su-dung"><span aria-hidden="true">📖</span><span><strong>Hướng dẫn sử dụng</strong><small>Quy trình và hướng dẫn thao tác.</small><em data-library-count="guide">Xem tài liệu</em></span><span class="library-hub-arrow" aria-hidden="true">→</span></a>
       </div>
     </section>
+    <section class="section-card pharmacy-library portal-reference" aria-labelledby="portal-reference-title">
+      <div class="library-heading"><h2 id="portal-reference-title">Tra cứu tại Y Học Lâm Sàng</h2></div>
+      <ul>
+        <li><a href="https://www.yhoclamsang.net/bai-y-khoa/" target="_blank" rel="noopener noreferrer">Bài giảng và chuyên đề <span aria-hidden="true">↗</span></a></li>
+        <li><a href="https://www.yhoclamsang.net/medipharm-clinical-suite/" target="_blank" rel="noopener noreferrer">Công cụ lâm sàng <span aria-hidden="true">↗</span></a></li>
+        <li><a href="https://www.yhoclamsang.net/tu-dien-y-khoa-app/" target="_blank" rel="noopener noreferrer">Từ điển và tiếng Anh y khoa <span aria-hidden="true">↗</span></a></li>
+        <li><a href="https://www.yhoclamsang.net/medipharm/" target="_blank" rel="noopener noreferrer">Phác đồ chẩn đoán và điều trị <span aria-hidden="true">↗</span></a></li>
+        <li><a href="https://www.yhoclamsang.net/Medical_test/" target="_blank" rel="noopener noreferrer">Trắc nghiệm y khoa <span aria-hidden="true">↗</span></a></li>
+        <li><a href="https://www.yhoclamsang.net/phan-tich-khi-mau-app/" target="_blank" rel="noopener noreferrer">Phân tích khí máu <span aria-hidden="true">↗</span></a></li>
+        <li><a href="https://www.yhoclamsang.net/clinical-qa/" target="_blank" rel="noopener noreferrer">Hỏi đáp lâm sàng <span aria-hidden="true">↗</span></a></li>
+        <li><a href="https://www.yhoclamsang.net/medical-spotlines/" target="_blank" rel="noopener noreferrer">Tạp chí y khoa <span aria-hidden="true">↗</span></a></li>
+      </ul>
+    </section>
+
     <section class="home-section home-tools-section" id="cong-cu-lam-sang" aria-labelledby="home-tools-title" data-internal-only>
       <span class="home-eyebrow">Hỗ trợ thực hành</span>
       <div class="home-section-heading"><h2 id="home-tools-title" class="home-section-title" data-home-content="toolsTitle">Công cụ lâm sàng</h2><button type="button" class="home-editor-button" data-home-edit="headings" hidden>✎ Chỉnh sửa</button></div>
@@ -1050,7 +1069,7 @@ Bảng này dùng cho đơn vị quen tính liều theo mCi/kg. Có thể đối
 </dialog>
 
 <footer class="site-footer">
-  <div>© 2026 Khoa Dược · Bệnh viện VPMED Tân Hưng <span id="vpmedLatestVersion" class="site-version" aria-live="polite">· v5.8.17</span></div>
+  <div>© 2026 Khoa Dược · Bệnh viện VPMED Tân Hưng <span id="vpmedLatestVersion" class="site-version" aria-live="polite">· v5.8.19</span></div>
   <div><a class="nav-evaluation" href="phieu-danh-gia.html" target="_blank" rel="noopener">Phiếu đánh giá phần mềm</a> · <a href="https://www.facebook.com/KhoaDuoc.VPMEDTanHung/" target="_blank" rel="noopener noreferrer">Facebook</a> · Công cụ hỗ trợ, không thay thế đánh giá lâm sàng.</div>
   <details class="site-policy" id="sitePolicy">
     <summary>Chính sách sử dụng và minh bạch nguồn</summary>
@@ -1068,7 +1087,7 @@ Bảng này dùng cho đơn vị quen tính liều theo mCi/kg. Có thể đối
 </footer>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3" integrity="sha384-l8ah+VgaWtk1mvOe9VC+OirC6qHFF4yH7l7mKRidV9MSti3E9F463bMp6ZVN4kuC" crossorigin="anonymous"></script>
 <script defer src="assets/vpmed-access.js?v=20261118-guest-logout"></script>
-<script defer src="assets/platform-shell.js?v=20261201-portal"></script>
+<script defer src="assets/platform-shell.js?v=20261201-feed"></script>
 <script defer src="assets/disclaimer-gate.js?v=20260822-disclaimer-gate-v1"></script>
 <script defer src="assets/update-notifier.js?v=20261118-major-only"></script>
 </body>

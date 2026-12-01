@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const BUILD_VERSION = '2026.12.01.2';
+  const BUILD_VERSION = '2026.12.01.4';
   const IS_INSTALLED_APP = (() => {
     try {
       return new URL(location.href).searchParams.get('vpmed_app') === 'installed' ||
@@ -59,8 +59,8 @@
   });
 
   const PHARMACY_LIBRARY = Object.freeze({
-    styles: ['assets/pharmacy-library.css?v=20261121-pdf-direct','assets/pharmacy-home.css?v=20261201-portal'],
-    scripts: ['assets/pharmacy-library.js?v=20261201-portal','assets/pharmacy-home.js?v=20261201-portal']
+    styles: ['assets/pharmacy-library.css?v=20261121-pdf-direct','assets/pharmacy-home.css?v=20261201-feed'],
+    scripts: ['assets/pharmacy-library.js?v=20261201-feed','assets/pharmacy-home.js?v=20261201-portal']
   });
   const FEATURE_BUNDLES = Object.freeze({
     home: PHARMACY_LIBRARY,

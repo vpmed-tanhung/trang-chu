@@ -415,7 +415,7 @@
   function portalFeed() {
     portalUpdates.replaceChildren();
     if (!internal()) {
-      const recent = records.filter(record => record.kind === 'bulletin' && publicRecord(record)).slice(0,3);
+      const recent = records.filter(record => record.kind === 'bulletin' && publicRecord(record));
       for (const record of recent) {
         const link = documentLink(record,record.title,'');
         link.prepend(node('time','',formatDate(documentDate(record))));
@@ -431,6 +431,20 @@
           if (!response.ok) throw Error();
           return response.json();
         }).then(data => {
+          if (!Array.isArray(data?.alerts)) throw Error();
+          return data;
+        }).catch(() => new Promise((resolve,reject) => {
+          const script = document.createElement('script');
+          script.src = new URL('assets/pharmacovigilance_auto_data.js',document.baseURI).href;
+          script.onload = () => {
+            script.remove();
+            const data = window.VPMED_PHARMACOVIGILANCE_AUTO_DATA;
+            if (Array.isArray(data?.alerts)) resolve(data);
+            else reject(new Error('Thiếu danh sách cảnh báo'));
+          };
+          script.onerror = () => {script.remove();reject(new Error('Chưa tải được dữ liệu dự phòng'));};
+          document.head.append(script);
+        })).then(data => {
           const dateKey = item => String(item.date).split('/').reverse().join('');
           alerts = data.alerts.slice().sort((a,b) => dateKey(b).localeCompare(dateKey(a)));
         }).catch(() => {alertError = true;}).then(portalFeed);
@@ -438,10 +452,11 @@
       if (alertError) portalUpdates.append(button('Thử lại','',() => {alertRequest=null;alertError=false;portalFeed();}));
       return;
     }
-    for (const item of alerts.slice(0,3)) {
-      const link = node('a','',item.title);
-      if (/^https?:\/\//i.test(item.source_url || item.url)) {
-        link.href = item.source_url || item.url;
+    for (const item of alerts) {
+      const source = [item.source_url,item.url].find(url => /^https?:\/\//i.test(url));
+      const link = source ? node('a','',item.title) : node('div','portal-feed-entry',item.title);
+      if (source) {
+        link.href = source;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
       }
