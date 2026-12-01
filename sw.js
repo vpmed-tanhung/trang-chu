@@ -1,6 +1,6 @@
 'use strict';
 
-const APP_VERSION = '2026.11.18.87';
+const APP_VERSION = '2026.12.01.2';
 const NAVIGATION_CACHE_RECOVERY_BUILD = '2026.11.18.82';
 const CLINICAL_DATA_VERSION = 'sha256-68f2f03322be2ec4fe7b5310';
 const APP_SHELL_CACHE = `vpmed-shell-${APP_VERSION}`;
@@ -31,12 +31,12 @@ const APP_SHELL = [
   './assets/navy-theme.css?v=20260828-original-colors-pulse-v2',
   './assets/vpmed-access.js?v=20261118-guest-logout',
   './assets/vpmed-access.js?v=20261120-pdf-tab',
-  './assets/platform-shell.js?v=20261120-mobile-home',
+  './assets/platform-shell.js?v=20261201-portal',
   './assets/pharmacy-library.css?v=20261121-pdf-direct',
-  './assets/pharmacy-library.js?v=20261121-pdf-direct',
+  './assets/pharmacy-library.js?v=20261201-portal',
   './assets/pharmacy-pdf.js?v=20261120-pdf-recovery',
-  './assets/pharmacy-home.js?v=20261120-mobile-home',
-  './assets/pharmacy-home.css?v=20261120-mobile-home',
+  './assets/pharmacy-home.js?v=20261201-portal',
+  './assets/pharmacy-home.css?v=20261201-portal',
   './assets/pharmacy-admin-guard.js?v=20261117-permissions-v1',
   './assets/disclaimer-gate.js?v=20260822-disclaimer-gate-v1',
   './assets/update-notifier.js?v=20261118-major-only',

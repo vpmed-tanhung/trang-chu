@@ -2,7 +2,7 @@
 <html lang="vi" class="vpmed-auth-checking">
 <head>
   <meta charset="utf-8">
-  <meta name="vpmed-build-version" content="2026.11.18.87">
+  <meta name="vpmed-build-version" content="2026.12.01.2">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#075f9f">
   <meta name="application-name" content="VPMED Dược lâm sàng">
@@ -52,19 +52,37 @@
     html.vpmed-auth-checking.vpmed-public-guide:not(.vpmed-private-entry) .app-shell { max-width: 1184px; padding: 20px 16px 38px; }
     html.vpmed-auth-checking.vpmed-public-guide:not(.vpmed-private-entry) #view-home { display: none !important; }
     html.vpmed-auth-checking.vpmed-public-guide:not(.vpmed-private-entry) #view-huong-dan-su-dung { display: block !important; }
+    #view-dose .renal-history-scroll {
+      max-height: min(18rem, 40vh);
+      overflow: auto;
+      scrollbar-gutter: stable;
+    }
+    #view-dose .renal-history-scroll th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #eef7fa;
+    }
+    #view-dose .renal-history-scroll:focus-visible { outline: 2px solid #167774; }
+    @media (max-width: 720px) {
+      #view-dose .renal-history-scroll { max-height: min(14rem, 34vh); }
+    }
+    @media (max-height: 820px) {
+      #view-dose .form-card { position: static; }
+    }
   </style>
 </head>
 <body class="pharmacy-home-active">
 <header class="topbar">
   <div class="topbar-inner">
-    <a class="brand" href="#gioi-thieu" data-go="home">
+    <a class="brand" href="#home" data-go="home">
       <img class="brand-logo" src="assets/logo-vpmed.png" alt="Logo Bệnh viện VPMED Tân Hưng">
       <div><strong data-home-content="departmentName">Khoa Dược</strong><span data-home-content="hospitalName">Bệnh viện VPMED Tân Hưng</span></div>
     </a>
     <button class="menu-btn" id="menuBtn" aria-label="Mở menu" aria-expanded="false" aria-controls="mainNav">☰</button>
     <nav class="main-nav" id="mainNav" aria-label="Điều hướng chính">
-      <a href="#gioi-thieu" data-view="home" data-scroll-target="gioi-thieu" class="active">Giới thiệu</a>
-      <a href="#chuc-nang" data-view="home" data-scroll-target="chuc-nang">Chức năng</a>
+      <a href="#home" data-view="home" class="active">Trang chủ</a>
+      <a href="#gioi-thieu" data-view="home" data-scroll-target="gioi-thieu">Giới thiệu khoa</a>
       <button type="button" data-view="home" data-scroll-target="cong-cu-lam-sang" data-internal-only>Công cụ lâm sàng</button>
       <button type="button" class="nav-emergency" data-view="cap-cuu-phan-ve" data-internal-only>Cấp cứu phản vệ</button>
       <a href="#danh-muc-tai-lieu" data-view="home" data-scroll-target="danh-muc-tai-lieu" data-internal-only>Tài liệu</a>
@@ -151,70 +169,22 @@
 
 <main class="app-shell">
   <section class="view active" id="view-home">
-    <section class="home-masthead" id="gioi-thieu" aria-labelledby="home-hero-title">
-      <div class="home-masthead-inner">
-        <div>
-          <span class="home-eyebrow">Khoa Dược · VPMED Tân Hưng</span>
-          <h1 id="home-hero-title" data-home-content="heroTitle">Bảo đảm thuốc an toàn, hợp lý và kịp thời cho từng người bệnh</h1>
-          <p data-home-content="heroLead" class="home-lede">Khoa Dược chịu trách nhiệm cung ứng, quản lý, tư vấn sử dụng thuốc và giám sát an toàn dùng thuốc trong toàn bệnh viện; phối hợp với các khoa lâm sàng để tối ưu hóa điều trị cho người bệnh.</p>
-          <div class="home-hero-actions"><a href="#ban-tin" class="btn home-primary" data-view="home" data-scroll-target="ban-tin">Xem bản tin Dược <span aria-hidden="true">→</span></a><button type="button" class="btn home-secondary" data-view="home" data-scroll-target="cong-cu-lam-sang" data-internal-only>Công cụ lâm sàng</button></div>
-          <button type="button" class="home-editor-button" data-home-edit="intro" hidden>✎ Chỉnh sửa</button>
+    <section class="portal" id="home" aria-labelledby="portal-title">
+      <div class="portal-wrap">
+        <div class="portal-main">
+          <h1 id="portal-title">Tra cứu Dược lâm sàng</h1>
+          <label class="portal-search"><span aria-hidden="true">⌕</span><input id="portal-query" type="search" aria-label="Tìm thuốc, công cụ hoặc tài liệu" placeholder="Tìm tài liệu, bản tin…" autocomplete="off"></label>
+          <div id="portal-results" hidden></div>
+          <div data-internal-only><div class="portal-heading"><h2>Công cụ thường dùng</h2><button type="button" data-view="home" data-scroll-target="cong-cu-lam-sang">Tất cả công cụ →</button></div>
+          <div class="portal-shortcuts"><button type="button" data-open="prescription-check"><strong>Rà soát đơn BHYT</strong><small>Đơn ngoại trú</small></button><button type="button" data-open="inpatient-order"><strong>Y lệnh nội trú</strong><small>Phân tích sử dụng thuốc</small></button><button type="button" data-open="dose"><strong>Chỉnh liều suy thận</strong><small>CrCl và eGFR</small></button><button type="button" data-view="interactions"><strong>Tra tương tác thuốc</strong><small>Danh mục tương tác</small></button></div></div>
+          <div class="portal-public" data-guest-only><a href="#huong-dan-su-dung">Hướng dẫn sử dụng →</a><a href="#ban-tin">Bản tin Dược →</a></div>
         </div>
-        <aside class="home-quick-panel" aria-labelledby="home-quick-title">
-          <div class="home-quick-heading"><h2 id="home-quick-title">Thông tin nhanh</h2><button type="button" class="home-editor-button" data-home-edit="quick" hidden>✎ Chỉnh sửa</button></div>
-          <dl class="home-quick-grid">
-            <div class="home-quick-hours"><dt>Giờ làm việc</dt><dd class="home-hours"><span>Mùa hè<b data-home-content="summerHours">07:00 – 17:00</b><small data-home-content="workingDays">Thứ 2 đến Chủ nhật</small></span><span>Mùa đông<b data-home-content="winterHours">07:00 – 16:30</b><small data-home-content="workingDays">Thứ 2 đến Chủ nhật</small></span></dd></div>
-            <div><dt>Vị trí</dt><dd data-home-content="location">Tầng 3, Nhà A</dd></div>
-            <div><dt>Trưởng khoa</dt><dd data-home-content="headName">DS. VŨ THỊ TUYÊN</dd></div>
-            <div><dt>Trực thường trú</dt><dd><a data-home-phone href="tel:0986386576" data-home-content="phone">0986.386.576</a></dd></div>
-          </dl>
-        </aside>
+        <aside class="portal-feed"><h2 data-internal-only>Cảnh báo dược</h2><h2 data-guest-only>Bản tin Dược mới</h2><div id="portal-updates"></div></aside>
       </div>
     </section>
     <section class="home-responsibility-note home-responsibility-note--compact" aria-label="Tuyên bố trách nhiệm">
       <span>⚠️ Công cụ hỗ trợ quyết định lâm sàng, không thay thế đánh giá chuyên môn trực tiếp.</span>
       <button type="button" class="home-responsibility-reopen" id="reopenDisclaimerBtn">Xem lại Tuyên bố trách nhiệm</button>
-    </section>
-    <section class="home-section" id="chuc-nang" aria-labelledby="home-functions-title">
-      <span class="home-eyebrow">Chuyên môn & Trách nhiệm</span><div class="home-section-heading"><h2 class="home-section-title" id="home-functions-title" data-home-content="functionsTitle">Chức năng – nhiệm vụ</h2><button type="button" class="home-editor-button" data-home-edit="functions" hidden>✎ Chỉnh sửa</button></div>
-      <p class="home-section-lead" data-home-content="functionsLead">Khoa Dược là khoa chuyên môn, trực thuộc sự quản lý và chỉ đạo trực tiếp của Ban Giám đốc Bệnh viện VPMED Tân Hưng; quản lý và tham mưu toàn bộ công tác dược trong bệnh viện.</p>
-      <div class="home-functions-grid"><article class="home-function"><span class="home-function-number">01</span><h3 data-home-content="function1Title">Cung ứng và quản lý thuốc</h3><p data-home-content="function1Body">Lập kế hoạch, tổ chức mua sắm, cấp phát và bảo quản thuốc, hóa chất, vật tư y tế theo đúng quy định.</p></article><article class="home-function"><span class="home-function-number">02</span><h3 data-home-content="function2Title">Dược lâm sàng</h3><p data-home-content="function2Body">Tư vấn sử dụng thuốc an toàn, hợp lý cho bác sĩ và điều dưỡng; tham gia bình bệnh án, hội chẩn khi cần.</p></article><article class="home-function"><span class="home-function-number">03</span><h3 data-home-content="function3Title">Thông tin thuốc & Cảnh giác dược</h3><p data-home-content="function3Body">Cập nhật thông tin thuốc, cảnh báo an toàn; theo dõi và báo cáo phản ứng có hại của thuốc (ADR).</p></article><article class="home-function"><span class="home-function-number">04</span><h3 data-home-content="function4Title">Kiểm nghiệm & Kiểm soát chất lượng</h3><p data-home-content="function4Body">Kiểm tra chất lượng thuốc trước khi nhập kho và trong quá trình bảo quản, lưu hành nội viện.</p></article><article class="home-function"><span class="home-function-number">05</span><h3 data-home-content="function5Title">Nghiên cứu khoa học & Đào tạo</h3><p data-home-content="function5Body">Tham gia nghiên cứu, huấn luyện chuyên môn dược cho nhân viên y tế và sinh viên thực tập.</p></article><article class="home-function"><span class="home-function-number">06</span><h3 data-home-content="function6Title">Quản lý thuốc kiểm soát đặc biệt</h3><p data-home-content="function6Body">Quản lý thuốc gây nghiện, hướng thần, tiền chất theo đúng quy chế của Bộ Y tế.</p></article></div></section><section class="home-organization" id="to-chuc" aria-labelledby="home-organization-title"><div class="home-section"><span class="home-eyebrow">Phối hợp chuyên môn</span><div class="home-section-heading"><h2 class="home-section-title" id="home-organization-title" data-home-content="organizationTitle">Cơ cấu tổ chức</h2><button type="button" class="home-editor-button" data-home-edit="organization" hidden>✎ Chỉnh sửa</button></div><p class="home-section-lead" data-home-content="organizationLead">Các đơn vị chuyên trách phối hợp trong toàn bộ chuỗi cung ứng và sử dụng thuốc.</p><div class="home-organization-grid"><article class="home-organization-card"><span>ĐƠN VỊ 01</span><h3 data-home-content="unit1Title">Kho & Cấp phát</h3><p data-home-content="unit1Body">Quản lý kho thuốc, hóa chất, vật tư; cấp phát cho các khoa lâm sàng và nhà thuốc bệnh viện.</p></article><article class="home-organization-card"><span>ĐƠN VỊ 02</span><h3 data-home-content="unit2Title">Dược lâm sàng</h3><p data-home-content="unit2Body">Đồng hành cùng bác sĩ tại các khoa điều trị, tư vấn liều dùng và tương tác thuốc.</p></article><article class="home-organization-card"><span>ĐƠN VỊ 03</span><h3 data-home-content="unit3Title">Thông tin thuốc</h3><p data-home-content="unit3Body">Biên soạn bản tin dược lâm sàng, cập nhật thông tin và hướng dẫn sử dụng thuốc.</p></article><article class="home-organization-card"><span>ĐƠN VỊ 04</span><h3 data-home-content="unit4Title">Kiểm nghiệm</h3><p data-home-content="unit4Body">Kiểm tra chất lượng thuốc, theo dõi điều kiện bảo quản tại kho và tủ trực khoa phòng.</p></article></div></div></section>
-    <section class="home-section home-tools-section" id="cong-cu-lam-sang" aria-labelledby="home-tools-title" data-internal-only>
-      <span class="home-eyebrow">Hỗ trợ thực hành</span>
-      <div class="home-section-heading"><h2 id="home-tools-title" class="home-section-title" data-home-content="toolsTitle">Công cụ lâm sàng</h2><button type="button" class="home-editor-button" data-home-edit="headings" hidden>✎ Chỉnh sửa</button></div>
-      <p class="home-section-lead" data-home-content="toolsLead">Tra cứu thuốc, tính liều và hỗ trợ an toàn trong sử dụng thuốc.</p>
-      <div class="feature-grid" id="home-tool-grid">
-        <!-- Module cấp cứu được mở trong luồng điều hướng chung của hệ thống -->
-        <button type="button" class="feature-card emergency-feature" data-open="cap-cuu-phan-ve" data-mobile-priority aria-label="Mở module Cấp cứu phản vệ">
-          <span class="feature-icon" aria-hidden="true">🚨</span><b>Cấp cứu phản vệ</b><small>Phân độ, tính liều Adrenalin, hỗ trợ xử trí và ghi nhận diễn biến cấp cứu.</small><em>Mới</em>
-        </button>
-        <button class="feature-card" data-open="inpatient-order" data-mobile-priority><span class="feature-icon">🏥</span><b>Phân tích y lệnh nội trú</b><small>Tính liều, cách dùng, tốc độ truyền, tương tác thuốc và cảnh báo suy thận từ ảnh y lệnh.</small><em>Tính năng mới</em></button>
-        <button class="feature-card prescription-feature" data-open="prescription-check" data-mobile-priority><span class="feature-icon">📋</span><b>Rà soát đơn thuốc BHYT</b><small>Kiểm tra tương tác toàn đơn và phân biệt thiếu mã bệnh với mã bệnh chưa thật sự phù hợp.</small><em>Tính năng mới</em></button>
-        <button type="button" class="feature-card consultation-feature" data-open="antibiotic-consultation" data-mobile-priority><span class="feature-icon">👥</span><b>Kháng sinh cần hội chẩn khi dùng</b><small>Tra cứu đầy đủ danh mục ưu tiên quản lý của Bộ Y tế và đối chiếu thuốc hiện có tại bệnh viện.</small><em>Đang hoạt động</em></button>
-        <button class="feature-card" data-open="dose"><span class="feature-icon">🧮</span><b>Tính liều kháng sinh & CrCl/eGFR</b><small>Tính chức năng thận, gợi ý chỉnh liều và lưu lịch sử.</small><em>Đang hoạt động</em></button>
-        <button class="feature-card" data-open="pediatric-dose"><span class="feature-icon">🍼</span><b>Tính liều kháng sinh Nhi</b><small>Tính liều theo tuổi/PMA, cân nặng và lưu lịch sử tra cứu.</small><em>Đang hoạt động</em></button>
-        <button class="feature-card" data-open="antibiotics"><span class="feature-icon">💊</span><b>Danh mục kháng sinh nội trú</b><small>Tra cứu liều, pha truyền, ADR và TDM của kháng sinh trong kho.</small><em>Đang hoạt động</em></button>
-        <button class="feature-card" data-open="diseases"><span class="feature-icon">🩺</span><b>Kháng sinh theo bệnh lý</b><small>Tra cứu phác đồ kháng sinh theo bệnh lý nhiễm khuẩn.</small><em>Đang hoạt động</em></button>
-        <button class="feature-card" data-open="injectable-guide"><span class="feature-icon">💉</span><b>Pha &amp; Bảo quản Thuốc Tiêm</b><small>Tra cứu cách pha, bảo quản và tương kỵ thuốc tiêm.</small><em>Đang hoạt động</em></button>
-        <button class="feature-card pharmacovigilance-feature" data-open="pharmacovigilance"><span class="feature-icon">🛡️</span><b>Cảnh giác dược</b><small>Tra cứu cảnh báo an toàn thuốc và khuyến nghị theo dõi mới nhất.</small><em>Đang hoạt động</em></button>
-        <button class="feature-card pregnancy-feature" data-open="pregnancy-lactation"><span class="feature-icon">🤰</span><b>Thuốc dùng khi có thai & cho con bú</b><small>Tra cứu an toàn thuốc trong thai kỳ và khi cho con bú.</small><em>Đang hoạt động</em></button>
-        <button class="feature-card hepatotoxic-feature" data-open="hepatotoxicity"><span class="feature-icon">🫀</span><b>Thuốc có nguy cơ gây độc gan</b><small>Tra cứu nguy cơ độc gan và khuyến nghị theo dõi.</small><em>Đang hoạt động</em></button>
-        <button type="button" class="feature-card icd10-feature" data-open="icd10-bhyt"><span class="feature-icon">🧾</span><b>ICD-10 & BHYT theo thuốc nội trú</b><small>Tra cứu mã ICD-10 và điều kiện BHYT theo thuốc.</small><em>Đang hoạt động</em></button>
-        <button class="feature-card" data-open="petct-dose"><span class="feature-icon">☢️</span><b>Tính liều PET/CT – Y học hạt nhân</b><small>Tính liều, bù phân rã và thể tích rút cho ca PET/CT.</small><em>Đang hoạt động</em></button>
-        <button class="feature-card" data-open="sources" data-intro-exclude="true"><span class="feature-icon">📚</span><b>Nguồn dữ liệu hệ thống</b><small>Xem tài liệu nguồn và nguyên tắc ưu tiên dữ liệu.</small><em>Đang hoạt động</em></button>
-      </div>
-      <button type="button" class="btn home-secondary home-tools-toggle" aria-expanded="false" aria-controls="home-tool-grid" hidden>Xem tất cả công cụ</button>
-    </section>
-
-    <section class="section-card pharmacy-library" id="danh-muc-tai-lieu" aria-label="Thư viện tài liệu">
-      <div class="library-heading">
-        <h2 id="library-hub-title" data-home-content="libraryTitle" data-internal-only>Thông tin thuốc &amp; Hướng dẫn sử dụng</h2>
-        <h2 data-guest-only>Hướng dẫn sử dụng</h2>
-      </div>
-      <div class="library-hub">
-        <a class="library-hub-card" href="#thong-tin-thuoc" data-open="thong-tin-thuoc" data-internal-only><span aria-hidden="true">💊</span><span><strong>Thông tin thuốc</strong><small>Tài liệu thuốc và tờ hướng dẫn sử dụng.</small><em data-library-count="drug">Đăng nhập để xem</em></span><span class="library-hub-arrow" aria-hidden="true">→</span></a>
-        <a class="library-hub-card library-hub-card--guide" href="#huong-dan-su-dung" data-open="huong-dan-su-dung"><span aria-hidden="true">📖</span><span><strong>Hướng dẫn sử dụng</strong><small>Quy trình và hướng dẫn thao tác.</small><em data-library-count="guide">Xem tài liệu</em></span><span class="library-hub-arrow" aria-hidden="true">→</span></a>
-      </div>
     </section>
     <section class="section-card pharmacy-library" id="ban-tin" aria-labelledby="library-bulletin-title">
       <div class="library-heading"><h2 id="library-bulletin-title" data-home-content="bulletinTitle">Bản tin Dược</h2><button type="button" class="btn btn-primary" data-library-upload="bulletin" hidden>+ Tải PDF bản tin</button></div>
@@ -245,6 +215,66 @@
       </div>
     </section>
 
+    <section class="section-card pharmacy-library" id="danh-muc-tai-lieu" aria-label="Thư viện tài liệu">
+      <div class="library-heading">
+        <h2 id="library-hub-title" data-home-content="libraryTitle" data-internal-only>Thông tin thuốc &amp; Hướng dẫn sử dụng</h2>
+        <h2 data-guest-only>Hướng dẫn sử dụng</h2>
+      </div>
+      <div class="library-hub">
+        <a class="library-hub-card" href="#thong-tin-thuoc" data-open="thong-tin-thuoc" data-internal-only><span aria-hidden="true">💊</span><span><strong>Thông tin thuốc</strong><small>Tài liệu thuốc và tờ hướng dẫn sử dụng.</small><em data-library-count="drug">Đăng nhập để xem</em></span><span class="library-hub-arrow" aria-hidden="true">→</span></a>
+        <a class="library-hub-card library-hub-card--guide" href="#huong-dan-su-dung" data-open="huong-dan-su-dung"><span aria-hidden="true">📖</span><span><strong>Hướng dẫn sử dụng</strong><small>Quy trình và hướng dẫn thao tác.</small><em data-library-count="guide">Xem tài liệu</em></span><span class="library-hub-arrow" aria-hidden="true">→</span></a>
+      </div>
+    </section>
+    <section class="home-section home-tools-section" id="cong-cu-lam-sang" aria-labelledby="home-tools-title" data-internal-only>
+      <span class="home-eyebrow">Hỗ trợ thực hành</span>
+      <div class="home-section-heading"><h2 id="home-tools-title" class="home-section-title" data-home-content="toolsTitle">Công cụ lâm sàng</h2><button type="button" class="home-editor-button" data-home-edit="headings" hidden>✎ Chỉnh sửa</button></div>
+      <p class="home-section-lead" data-home-content="toolsLead">Tra cứu thuốc, tính liều và hỗ trợ an toàn trong sử dụng thuốc.</p>
+      <div class="feature-grid" id="home-tool-grid">
+        <!-- Module cấp cứu được mở trong luồng điều hướng chung của hệ thống -->
+        <button type="button" class="feature-card emergency-feature" data-open="cap-cuu-phan-ve" data-mobile-priority aria-label="Mở module Cấp cứu phản vệ">
+          <span class="feature-icon" aria-hidden="true">🚨</span><b>Cấp cứu phản vệ</b><small>Phân độ, tính liều Adrenalin, hỗ trợ xử trí và ghi nhận diễn biến cấp cứu.</small><em>Mới</em>
+        </button>
+        <button class="feature-card" data-open="inpatient-order" data-mobile-priority><span class="feature-icon">🏥</span><b>Phân tích y lệnh nội trú</b><small>Tính liều, cách dùng, tốc độ truyền, tương tác thuốc và cảnh báo suy thận từ ảnh y lệnh.</small><em>Tính năng mới</em></button>
+        <button class="feature-card prescription-feature" data-open="prescription-check" data-mobile-priority><span class="feature-icon">📋</span><b>Rà soát đơn thuốc BHYT</b><small>Kiểm tra tương tác toàn đơn và phân biệt thiếu mã bệnh với mã bệnh chưa thật sự phù hợp.</small><em>Tính năng mới</em></button>
+        <button type="button" class="feature-card consultation-feature" data-open="antibiotic-consultation" data-mobile-priority><span class="feature-icon">👥</span><b>Kháng sinh cần hội chẩn khi dùng</b><small>Tra cứu đầy đủ danh mục ưu tiên quản lý của Bộ Y tế và đối chiếu thuốc hiện có tại bệnh viện.</small><em>Đang hoạt động</em></button>
+        <button class="feature-card" data-open="dose"><span class="feature-icon">🧮</span><b>Tính liều kháng sinh & CrCl/eGFR</b><small>Tính chức năng thận, gợi ý chỉnh liều và lưu lịch sử.</small><em>Đang hoạt động</em></button>
+        <button class="feature-card" data-open="pediatric-dose"><span class="feature-icon">🍼</span><b>Tính liều kháng sinh Nhi</b><small>Tính liều theo tuổi/PMA, cân nặng và lưu lịch sử tra cứu.</small><em>Đang hoạt động</em></button>
+        <button class="feature-card" data-open="antibiotics"><span class="feature-icon">💊</span><b>Danh mục kháng sinh nội trú</b><small>Tra cứu liều, pha truyền, ADR và TDM của kháng sinh trong kho.</small><em>Đang hoạt động</em></button>
+        <button class="feature-card" data-open="diseases"><span class="feature-icon">🩺</span><b>Kháng sinh theo bệnh lý</b><small>Tra cứu phác đồ kháng sinh theo bệnh lý nhiễm khuẩn.</small><em>Đang hoạt động</em></button>
+        <button class="feature-card" data-open="injectable-guide"><span class="feature-icon">💉</span><b>Pha &amp; Bảo quản Thuốc Tiêm</b><small>Tra cứu cách pha, bảo quản và tương kỵ thuốc tiêm.</small><em>Đang hoạt động</em></button>
+        <button class="feature-card pharmacovigilance-feature" data-open="pharmacovigilance"><span class="feature-icon">🛡️</span><b>Cảnh giác dược</b><small>Tra cứu cảnh báo an toàn thuốc và khuyến nghị theo dõi mới nhất.</small><em>Đang hoạt động</em></button>
+        <button class="feature-card pregnancy-feature" data-open="pregnancy-lactation"><span class="feature-icon">🤰</span><b>Thuốc dùng khi có thai & cho con bú</b><small>Tra cứu an toàn thuốc trong thai kỳ và khi cho con bú.</small><em>Đang hoạt động</em></button>
+        <button class="feature-card hepatotoxic-feature" data-open="hepatotoxicity"><span class="feature-icon">🫀</span><b>Thuốc có nguy cơ gây độc gan</b><small>Tra cứu nguy cơ độc gan và khuyến nghị theo dõi.</small><em>Đang hoạt động</em></button>
+        <button type="button" class="feature-card icd10-feature" data-open="icd10-bhyt"><span class="feature-icon">🧾</span><b>ICD-10 & BHYT theo thuốc nội trú</b><small>Tra cứu mã ICD-10 và điều kiện BHYT theo thuốc.</small><em>Đang hoạt động</em></button>
+        <button class="feature-card" data-open="petct-dose"><span class="feature-icon">☢️</span><b>Tính liều PET/CT – Y học hạt nhân</b><small>Tính liều, bù phân rã và thể tích rút cho ca PET/CT.</small><em>Đang hoạt động</em></button>
+        <button class="feature-card" data-open="sources" data-intro-exclude="true"><span class="feature-icon">📚</span><b>Nguồn dữ liệu hệ thống</b><small>Xem tài liệu nguồn và nguyên tắc ưu tiên dữ liệu.</small><em>Đang hoạt động</em></button>
+      </div>
+    </section>
+
+    <section class="home-masthead" id="gioi-thieu" aria-labelledby="home-hero-title">
+      <div class="home-masthead-inner">
+        <div>
+          <span class="home-eyebrow">Khoa Dược · VPMED Tân Hưng</span>
+          <h2 id="home-hero-title" data-home-content="heroTitle">Bảo đảm thuốc an toàn, hợp lý và kịp thời cho từng người bệnh</h2>
+          <p data-home-content="heroLead" class="home-lede">Khoa Dược chịu trách nhiệm cung ứng, quản lý, tư vấn sử dụng thuốc và giám sát an toàn dùng thuốc trong toàn bệnh viện; phối hợp với các khoa lâm sàng để tối ưu hóa điều trị cho người bệnh.</p>
+          <div class="home-hero-actions"><a href="#ban-tin" class="btn home-primary" data-view="home" data-scroll-target="ban-tin">Xem bản tin Dược <span aria-hidden="true">→</span></a><button type="button" class="btn home-secondary" data-view="home" data-scroll-target="cong-cu-lam-sang" data-internal-only>Công cụ lâm sàng</button></div>
+          <button type="button" class="home-editor-button" data-home-edit="intro" hidden>✎ Chỉnh sửa</button>
+        </div>
+        <aside class="home-quick-panel" aria-labelledby="home-quick-title">
+          <div class="home-quick-heading"><h2 id="home-quick-title">Thông tin nhanh</h2><button type="button" class="home-editor-button" data-home-edit="quick" hidden>✎ Chỉnh sửa</button></div>
+          <dl class="home-quick-grid">
+            <div class="home-quick-hours"><dt>Giờ làm việc</dt><dd class="home-hours"><span>Mùa hè<b data-home-content="summerHours">07:00 – 17:00</b><small data-home-content="workingDays">Thứ 2 đến Chủ nhật</small></span><span>Mùa đông<b data-home-content="winterHours">07:00 – 16:30</b><small data-home-content="workingDays">Thứ 2 đến Chủ nhật</small></span></dd></div>
+            <div><dt>Vị trí</dt><dd data-home-content="location">Tầng 3, Nhà A</dd></div>
+            <div><dt>Trưởng khoa</dt><dd data-home-content="headName">DS. VŨ THỊ TUYÊN</dd></div>
+            <div><dt>Trực thường trú</dt><dd><a data-home-phone href="tel:0986386576" data-home-content="phone">0986.386.576</a></dd></div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+    <section class="home-section" id="chuc-nang" aria-labelledby="home-functions-title">
+      <span class="home-eyebrow">Chuyên môn & Trách nhiệm</span><div class="home-section-heading"><h2 class="home-section-title" id="home-functions-title" data-home-content="functionsTitle">Chức năng – nhiệm vụ</h2><button type="button" class="home-editor-button" data-home-edit="functions" hidden>✎ Chỉnh sửa</button></div>
+      <p class="home-section-lead" data-home-content="functionsLead">Khoa Dược là khoa chuyên môn, trực thuộc sự quản lý và chỉ đạo trực tiếp của Ban Giám đốc Bệnh viện VPMED Tân Hưng; quản lý và tham mưu toàn bộ công tác dược trong bệnh viện.</p>
+      <div class="home-functions-grid"><article class="home-function"><span class="home-function-number">01</span><h3 data-home-content="function1Title">Cung ứng và quản lý thuốc</h3><p data-home-content="function1Body">Lập kế hoạch, tổ chức mua sắm, cấp phát và bảo quản thuốc, hóa chất, vật tư y tế theo đúng quy định.</p></article><article class="home-function"><span class="home-function-number">02</span><h3 data-home-content="function2Title">Dược lâm sàng</h3><p data-home-content="function2Body">Tư vấn sử dụng thuốc an toàn, hợp lý cho bác sĩ và điều dưỡng; tham gia bình bệnh án, hội chẩn khi cần.</p></article><article class="home-function"><span class="home-function-number">03</span><h3 data-home-content="function3Title">Thông tin thuốc & Cảnh giác dược</h3><p data-home-content="function3Body">Cập nhật thông tin thuốc, cảnh báo an toàn; theo dõi và báo cáo phản ứng có hại của thuốc (ADR).</p></article><article class="home-function"><span class="home-function-number">04</span><h3 data-home-content="function4Title">Kiểm nghiệm & Kiểm soát chất lượng</h3><p data-home-content="function4Body">Kiểm tra chất lượng thuốc trước khi nhập kho và trong quá trình bảo quản, lưu hành nội viện.</p></article><article class="home-function"><span class="home-function-number">05</span><h3 data-home-content="function5Title">Nghiên cứu khoa học & Đào tạo</h3><p data-home-content="function5Body">Tham gia nghiên cứu, huấn luyện chuyên môn dược cho nhân viên y tế và sinh viên thực tập.</p></article><article class="home-function"><span class="home-function-number">06</span><h3 data-home-content="function6Title">Quản lý thuốc kiểm soát đặc biệt</h3><p data-home-content="function6Body">Quản lý thuốc gây nghiện, hướng thần, tiền chất theo đúng quy chế của Bộ Y tế.</p></article></div></section><section class="home-organization" id="to-chuc" aria-labelledby="home-organization-title"><div class="home-section"><span class="home-eyebrow">Phối hợp chuyên môn</span><div class="home-section-heading"><h2 class="home-section-title" id="home-organization-title" data-home-content="organizationTitle">Cơ cấu tổ chức</h2><button type="button" class="home-editor-button" data-home-edit="organization" hidden>✎ Chỉnh sửa</button></div><p class="home-section-lead" data-home-content="organizationLead">Các đơn vị chuyên trách phối hợp trong toàn bộ chuỗi cung ứng và sử dụng thuốc.</p><div class="home-organization-grid"><article class="home-organization-card"><span>ĐƠN VỊ 01</span><h3 data-home-content="unit1Title">Kho & Cấp phát</h3><p data-home-content="unit1Body">Quản lý kho thuốc, hóa chất, vật tư; cấp phát cho các khoa lâm sàng và nhà thuốc bệnh viện.</p></article><article class="home-organization-card"><span>ĐƠN VỊ 02</span><h3 data-home-content="unit2Title">Dược lâm sàng</h3><p data-home-content="unit2Body">Đồng hành cùng bác sĩ tại các khoa điều trị, tư vấn liều dùng và tương tác thuốc.</p></article><article class="home-organization-card"><span>ĐƠN VỊ 03</span><h3 data-home-content="unit3Title">Thông tin thuốc</h3><p data-home-content="unit3Body">Biên soạn bản tin dược lâm sàng, cập nhật thông tin và hướng dẫn sử dụng thuốc.</p></article><article class="home-organization-card"><span>ĐƠN VỊ 04</span><h3 data-home-content="unit4Title">Kiểm nghiệm</h3><p data-home-content="unit4Body">Kiểm tra chất lượng thuốc, theo dõi điều kiện bảo quản tại kho và tủ trực khoa phòng.</p></article></div></div></section>
     <section class="home-contact-band" id="lien-he" aria-labelledby="home-contact-title"><div class="home-section home-contact-grid">
       <div><h2 id="home-contact-title" data-home-content="contactTitle">Khoa Dược · VPMED Tân Hưng</h2><p data-home-content="address">Số 1 Tô Ngọc Vân, Phường Tân Hưng, TP. Hải Phòng, Việt Nam</p><p><a data-home-email href="mailto:khoaduoc@vpmed.vn" data-home-content="contactEmail">khoaduoc@vpmed.vn</a></p><button type="button" class="home-editor-button" data-home-edit="contact" hidden>✎ Chỉnh sửa</button></div>
       <div><h3>Liên hệ nhanh</h3><p>Tổng đài: <a data-home-hotline href="tel:1900588858" data-home-content="hotline">1900 58 88 58</a></p><p>Trực thường trú: <a data-home-phone href="tel:0986386576" data-home-content="phone">0986.386.576</a></p><p data-home-content="contactPerson">DS. Tuyên</p></div>
@@ -472,8 +502,8 @@
       <div class="dose-main">
         <div id="output" class="empty-state"><div>🧪</div><b>Chưa có kết quả</b><span>Nhập tuổi, cân nặng, creatinine và chọn kháng sinh để bắt đầu.</span></div>
         <section class="section-card history-card">
-          <div class="section-heading"><div><span class="kicker">Lịch sử tra cứu</span><h2>Lịch sử tra cứu dùng chung</h2><small id="renalAuditStatus">Chỉ quản trị viên được xóa.</small></div><div class="heading-actions"><button class="btn btn-soft" id="refreshHist" type="button">Làm mới</button><button class="btn btn-soft" id="exportHist" type="button" hidden>Xuất CSV</button><button class="btn btn-danger-soft" id="clear" type="button" hidden>Xóa toàn bộ</button></div></div>
-          <div class="table-wrap"><table><thead><tr><th>Thời gian</th><th>Mã bệnh nhân</th><th>Khoa/phòng sử dụng</th><th>CrCl</th><th>eGFR</th><th>Thuốc</th><th>Gợi ý</th><th id="historyManageHeading" hidden>Quản lý</th></tr></thead><tbody id="hist"><tr><td colspan="8" style="text-align:center">Đang tải lịch sử dùng chung…</td></tr></tbody></table></div>
+          <div class="section-heading"><div><span class="kicker">Lịch sử tra cứu</span><h2 id="renalHistoryTitle">Lịch sử tra cứu dùng chung</h2><small id="renalAuditStatus">Chỉ quản trị viên được xóa.</small></div><div class="heading-actions"><button class="btn btn-soft" id="refreshHist" type="button">Làm mới</button><button class="btn btn-soft" id="exportHist" type="button" hidden>Xuất CSV</button><button class="btn btn-danger-soft" id="clear" type="button" hidden>Xóa toàn bộ</button></div></div>
+          <div class="table-wrap renal-history-scroll" role="region" aria-labelledby="renalHistoryTitle" tabindex="0"><table><thead><tr><th>Thời gian</th><th>Mã bệnh nhân</th><th>Khoa/phòng sử dụng</th><th>CrCl</th><th>eGFR</th><th>Thuốc</th><th>Gợi ý</th><th id="historyManageHeading" hidden>Quản lý</th></tr></thead><tbody id="hist"><tr><td colspan="8" style="text-align:center">Đang tải lịch sử dùng chung…</td></tr></tbody></table></div>
           <p class="history-privacy-note">Chỉ nhập mã người bệnh trên HIS; không nhập họ tên người bệnh vào ô mã.</p>
         </section>
       </div>
@@ -1020,7 +1050,7 @@ Bảng này dùng cho đơn vị quen tính liều theo mCi/kg. Có thể đối
 </dialog>
 
 <footer class="site-footer">
-  <div>© 2026 Khoa Dược · Bệnh viện VPMED Tân Hưng <span id="vpmedLatestVersion" class="site-version" aria-live="polite">· v5.8.15</span></div>
+  <div>© 2026 Khoa Dược · Bệnh viện VPMED Tân Hưng <span id="vpmedLatestVersion" class="site-version" aria-live="polite">· v5.8.17</span></div>
   <div><a class="nav-evaluation" href="phieu-danh-gia.html" target="_blank" rel="noopener">Phiếu đánh giá phần mềm</a> · <a href="https://www.facebook.com/KhoaDuoc.VPMEDTanHung/" target="_blank" rel="noopener noreferrer">Facebook</a> · Công cụ hỗ trợ, không thay thế đánh giá lâm sàng.</div>
   <details class="site-policy" id="sitePolicy">
     <summary>Chính sách sử dụng và minh bạch nguồn</summary>
@@ -1038,7 +1068,7 @@ Bảng này dùng cho đơn vị quen tính liều theo mCi/kg. Có thể đối
 </footer>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3" integrity="sha384-l8ah+VgaWtk1mvOe9VC+OirC6qHFF4yH7l7mKRidV9MSti3E9F463bMp6ZVN4kuC" crossorigin="anonymous"></script>
 <script defer src="assets/vpmed-access.js?v=20261118-guest-logout"></script>
-<script defer src="assets/platform-shell.js?v=20261120-mobile-home"></script>
+<script defer src="assets/platform-shell.js?v=20261201-portal"></script>
 <script defer src="assets/disclaimer-gate.js?v=20260822-disclaimer-gate-v1"></script>
 <script defer src="assets/update-notifier.js?v=20261118-major-only"></script>
 </body>

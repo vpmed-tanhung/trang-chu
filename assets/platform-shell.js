@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const BUILD_VERSION = '2026.11.18.87';
+  const BUILD_VERSION = '2026.12.01.2';
   const IS_INSTALLED_APP = (() => {
     try {
       return new URL(location.href).searchParams.get('vpmed_app') === 'installed' ||
@@ -59,8 +59,8 @@
   });
 
   const PHARMACY_LIBRARY = Object.freeze({
-    styles: ['assets/pharmacy-library.css?v=20261121-pdf-direct','assets/pharmacy-home.css?v=20261120-mobile-home'],
-    scripts: ['assets/pharmacy-library.js?v=20261121-pdf-direct','assets/pharmacy-home.js?v=20261120-mobile-home']
+    styles: ['assets/pharmacy-library.css?v=20261121-pdf-direct','assets/pharmacy-home.css?v=20261201-portal'],
+    scripts: ['assets/pharmacy-library.js?v=20261201-portal','assets/pharmacy-home.js?v=20261201-portal']
   });
   const FEATURE_BUNDLES = Object.freeze({
     home: PHARMACY_LIBRARY,
@@ -395,7 +395,7 @@
     const viewChanged = !target.classList.contains('active');
     document.querySelectorAll('.view').forEach((view) => view.classList.toggle('active', view === target));
     document.querySelectorAll('.main-nav [data-view]').forEach((item) => {
-      const active = item.dataset.view === name && (!item.dataset.scrollTarget || item.dataset.scrollTarget === 'gioi-thieu');
+      const active = item.dataset.view === name && !item.dataset.scrollTarget;
       item.classList.toggle('active', active);
     });
     document.getElementById('mainNav')?.classList.remove('open');

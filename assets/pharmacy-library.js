@@ -405,7 +405,124 @@
     }
     if (!entries.length) { recent.append(node('li','','Chưa có bản tin.')); archives.append(node('li','','Chưa có bản tin.')); }
   }
+  const portalQuery = $('portal-query');
+  const portalResults = $('portal-results');
+  const portalUpdates = $('portal-updates');
+  const internal = () => !document.documentElement.classList.contains('vpmed-auth-checking');
+  const publicRecord = record => PUBLIC_CATEGORIES[record.kind]?.includes(record.category);
+  let stockRequest, alertRequest, alerts, stockError = false, alertError = false;
+
+  function portalFeed() {
+    portalUpdates.replaceChildren();
+    if (!internal()) {
+      const recent = records.filter(record => record.kind === 'bulletin' && publicRecord(record)).slice(0,3);
+      for (const record of recent) {
+        const link = documentLink(record,record.title,'');
+        link.prepend(node('time','',formatDate(documentDate(record))));
+        portalUpdates.append(link);
+      }
+      if (!recent.length) portalUpdates.append(node('p','',loadError || (loading ? 'Đang tải bản tin…' : 'Chưa có bản tin.')));
+      return;
+    }
+    if (!alerts) {
+      portalUpdates.append(node('p','',alertError ? 'Chưa tải được cảnh báo dược.' : 'Đang tải cảnh báo…'));
+      if (!alertRequest) {
+        alertRequest = fetch('assets/pharmacovigilance_auto.json').then(response => {
+          if (!response.ok) throw Error();
+          return response.json();
+        }).then(data => {
+          const dateKey = item => String(item.date).split('/').reverse().join('');
+          alerts = data.alerts.slice().sort((a,b) => dateKey(b).localeCompare(dateKey(a)));
+        }).catch(() => {alertError = true;}).then(portalFeed);
+      }
+      if (alertError) portalUpdates.append(button('Thử lại','',() => {alertRequest=null;alertError=false;portalFeed();}));
+      return;
+    }
+    for (const item of alerts.slice(0,3)) {
+      const link = node('a','',item.title);
+      if (/^https?:\/\//i.test(item.source_url || item.url)) {
+        link.href = item.source_url || item.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+      }
+      link.prepend(node('time','',item.date));
+      portalUpdates.append(link);
+    }
+    if (!alerts.length) portalUpdates.append(node('p','','Chưa có cảnh báo.'));
+  }
+
+  async function openMedicine(medicine) {
+    await window.VPMED_PLATFORM.openFeature('icd10-bhyt');
+    if (!$('view-icd10-bhyt').classList.contains('active')) return;
+    $('icdMedCat').value = '';
+    $('icdMedRoute').value = '';
+    $('icdMedQ').value = medicine.code || medicine.name;
+    $('icdMedQ').dispatchEvent(new Event('input'));
+    $('icdMedQ').focus();
+  }
+
+  function portalSearch() {
+    const words = normalize(portalQuery.value.trim()).split(/\s+/).filter(Boolean);
+    portalResults.replaceChildren();
+    portalResults.hidden = !words.length;
+    if (!words.length) return;
+    const matches = text => words.every(word => normalize(text).includes(word));
+    function group(title,items,makeLink) {
+      if (!items.length) return;
+      portalResults.append(node('h3','',title));
+      for (const item of items.slice(0,12)) portalResults.append(makeLink(item));
+      if (items.length > 12) portalResults.append(node('p','',`Hiển thị 12/${items.length} kết quả. Nhập thêm từ khóa để thu hẹp.`));
+    }
+    if (internal()) {
+      const tools = new Map();
+      for (const card of document.querySelectorAll('#home-tool-grid [data-open],.portal-shortcuts button')) {
+        if (card.disabled) continue;
+        const name = card.querySelector('strong,b')?.textContent || card.textContent;
+        if (matches(card.textContent)) tools.set(card.dataset.open || card.dataset.view,name);
+      }
+      group('Công cụ',[...tools],([key,name]) => {
+        const link = node('button','',name);
+        link.type='button';link.dataset.open=key;
+        return link;
+      });
+      const stock = window.VPMED_INPATIENT_MEDICINES_20260707;
+      if (!stock && !stockRequest) {
+        stockRequest = import('./inpatient_medicines_20260707.js?v=20261118-stock-ids').catch(() => {stockError=true;}).then(portalSearch);
+      }
+      group('Thuốc nội trú',(stock || []).filter(m => matches([m.name,m.active,m.code,m.strength].join(' '))),
+        m => button([m.name,m.strength,m.active].filter(Boolean).join(' · '),'',() => openMedicine(m)));
+      if (!stock) portalResults.append(node('p','',stockError ? 'Chưa tải được danh mục thuốc.' : 'Đang tìm thuốc…'));
+    }
+    const sections = [['Hướng dẫn sử dụng','#huong-dan-su-dung'],['Bản tin Dược','#ban-tin']];
+    group('Chuyên mục',sections.filter(([name]) => matches(name)),([name,href]) => {
+      const link = node('a','',name);
+      link.href = href;
+      if (internal()) {
+        link.dataset.view = href === '#ban-tin' ? 'home' : 'huong-dan-su-dung';
+        if (href === '#ban-tin') link.dataset.scrollTarget = 'ban-tin';
+      }
+      return link;
+    });
+    group('Tài liệu và bản tin',records.filter(r => (internal() && auth || publicRecord(r)) && matches([r.title,r.summary,r.category,r.keywords].join(' '))),
+      r => documentLink(r,r.title,''));
+    if (loading || loadError) portalResults.append(node('p','',loadError || 'Đang tìm tài liệu…'));
+    if (!portalResults.childElementCount) portalResults.append(node('p','','Không tìm thấy kết quả.'));
+  }
+  function updatePortal() {
+    const interactionShortcut = document.querySelector('.portal-shortcuts [data-view="interactions"]');
+    interactionShortcut.disabled = Boolean(window.VPMED_AUTH_OFFLINE && !auth);
+    interactionShortcut.querySelector('small').textContent = interactionShortcut.disabled ? 'Cần kết nối mạng' : 'Danh mục tương tác';
+    portalQuery.placeholder = internal() ? 'Tìm thuốc, công cụ hoặc tài liệu…' : 'Tìm tài liệu, bản tin…';
+    portalFeed();
+    portalSearch();
+  }
+  portalQuery.addEventListener('input',portalSearch);
+  portalQuery.addEventListener('keydown',event => {
+    if (event.key === 'Escape') {portalQuery.value='';portalSearch();}
+  });
+
   function renderAll() {
+    updatePortal();
     for (const panel of panels.values()) {
       const current = panel.category.value;
       const options = [...new Set([...categoriesFor(panel.kind),...records.filter(r=>r.kind===panel.kind).map(r=>r.category)])];

@@ -1,10 +1,10 @@
 {
-  "version": "2026.11.18.87",
-  "displayVersion": "5.8.15",
-  "updatedAt": "2026-11-18T21:04:55+07:00",
-  "note": "Khôi phục bố cục trang Khoa Dược và 18 bản tin công khai. Thông tin thuốc nội bộ và công cụ lâm sàng yêu cầu đăng nhập.",
-  "buildId": "v5.8.15-2026.11.18.87",
+  "version": "2026.12.01.2",
+  "displayVersion": "5.8.17",
+  "updatedAt": "2026-12-01T17:54:46+07:00",
+  "note": "Thu gọn bảng lịch sử tra cứu liều vào vùng cuộn riêng.",
+  "buildId": "v5.8.17-2026.12.01.2",
   "clinicalDataVersion": "sha256-68f2f03322be2ec4fe7b5310",
-  "previousVersion": "2026.11.18.86",
-  "previousDisplayVersion": "5.8.14"
+  "previousVersion": "2026.12.01.1",
+  "previousDisplayVersion": "5.8.16"
 }
