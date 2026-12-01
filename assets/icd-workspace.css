@@ -48,3 +48,15 @@
 @media(max-width:460px) {
   #icd-stock .icd-stock-result > div {flex-wrap:wrap;gap:6px}
 }
+
+#icd-stock .icd-stock-details {
+  max-height:clamp(12rem,46vh,30rem);
+  overflow:auto;
+  scrollbar-gutter:stable;
+  padding:0 6px 2px 2px;
+  border-top:1px solid #d9e8f2;
+}
+#icd-stock .icd-stock-details:focus-visible {
+  outline:2px solid #126b67;
+  outline-offset:2px;
+}

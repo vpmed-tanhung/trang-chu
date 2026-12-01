@@ -1,10 +1,10 @@
 {
-  "version": "2026.12.01.6",
-  "displayVersion": "5.8.21",
-  "updatedAt": "2026-12-01T18:37:08+07:00",
-  "note": "Đồng bộ cách trình bày Thuốc nội trú với tab Tra cứu mã bệnh ICD-10.",
-  "buildId": "v5.8.21-2026.12.01.6",
-  "clinicalDataVersion": "sha256-68ece42ac33ff27aa9b321a7",
-  "previousVersion": "2026.12.01.5",
-  "previousDisplayVersion": "5.8.20"
+  "version": "2026.12.01.7",
+  "displayVersion": "5.8.22",
+  "updatedAt": "2026-12-01T18:46:16+07:00",
+  "note": "Giữ thông tin nhận diện thuốc và cuộn riêng phần nội dung chuyên môn.",
+  "buildId": "v5.8.22-2026.12.01.7",
+  "clinicalDataVersion": "sha256-44a28a13708ac571934c11ee",
+  "previousVersion": "2026.12.01.6",
+  "previousDisplayVersion": "5.8.21"
 }

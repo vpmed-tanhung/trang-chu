@@ -402,19 +402,27 @@
   }
 
   function renderMedProfile(){
-    const box=$('#icdMedProfile'); if(!box) return;
+    const identity = $('#icdMedIdentity');
+    const details = $('#icdMedDetails');
+    const scrollArea = details.parentElement;
     const med = MEDS.find(m=>m.id===selectedMed);
-    if(!med){ box.innerHTML='<div class="alert">Chưa có thuốc phù hợp để hiển thị hồ sơ.</div>'; return; }
+    scrollArea.hidden = !med;
+    if(!med){
+      identity.innerHTML = '<div class="alert">Chưa có thuốc phù hợp để hiển thị hồ sơ.</div>';
+      details.replaceChildren();
+      return;
+    }
     const profile = findClinicalProfile(med);
     const displayActive = profile?.active || med.active || 'Chưa có';
     const displayRoute = profile?.productRoute || med.route || 'Chưa có';
     const inventoryCodes = [med.code,...arr(med.alternateCodes)].filter(Boolean).join(', ');
     const inventoryIds = arr(med.ids).join(', ');
-    box.innerHTML = `<div class="icd-profile-head"><span class="kicker">Danh mục thuốc nội trú · ${esc(med.category)}</span><h2>${esc(med.name)}</h2><p><b>Hoạt chất:</b> ${esc(displayActive)} &nbsp; <b>Hàm lượng:</b> ${esc(profile?.strength || med.strength || med.concentration || 'Chưa có')}</p><div class="icd-meta"><span>SĐK: <b>${esc(med.regNumber || arr(profile?.regNumbers)[0] || 'Chưa có')}</b></span><span>Đường dùng: <b>${esc(displayRoute)}</b></span>${inventoryCodes?`<span>Mã thuốc: <b>${esc(inventoryCodes)}</b></span>`:''}${inventoryIds?`<span>ID thuốc: <b>${esc(inventoryIds)}</b></span>`:''}</div></div>
-    ${profile?.qualityNote?`<details class="icd-quality-note"><summary>Ghi chú kiểm soát dữ liệu</summary><p>${esc(profile.qualityNote)}</p></details>`:''}
+    identity.innerHTML = `<div class="icd-profile-head"><span class="kicker">Danh mục thuốc nội trú · ${esc(med.category)}</span><h2>${esc(med.name)}</h2><p><b>Hoạt chất:</b> ${esc(displayActive)} &nbsp; <b>Hàm lượng:</b> ${esc(profile?.strength || med.strength || med.concentration || 'Chưa có')}</p><div class="icd-meta"><span>SĐK: <b>${esc(med.regNumber || arr(profile?.regNumbers)[0] || 'Chưa có')}</b></span><span>Đường dùng: <b>${esc(displayRoute)}</b></span>${inventoryCodes?`<span>Mã thuốc: <b>${esc(inventoryCodes)}</b></span>`:''}${inventoryIds?`<span>ID thuốc: <b>${esc(inventoryIds)}</b></span>`:''}</div></div>`;
+    details.innerHTML = `${profile?.qualityNote?`<details class="icd-quality-note"><summary>Ghi chú kiểm soát dữ liệu</summary><p>${esc(profile.qualityNote)}</p></details>`:''}
     ${clinicalHtml(med, profile)}
     ${renderSources(profile)}
     ${renderIcdSuggestion(profile)}`;
+    scrollArea.scrollTop = 0;
   }
 
   function renderDirectSearch(){
