@@ -10,8 +10,10 @@ on:
     - cron: "7 23 * * *"
     # Lượt dự phòng 06:37 chỉ chạy lại khi lượt 06:07 chưa cập nhật thành công.
     - cron: "37 23 * * *"
-    # Lượt cuối 07:17 để bù trường hợp GitHub trì hoãn hai lịch trước.
+    # Lượt 07:17 để bù trường hợp GitHub trì hoãn hai lịch trước.
     - cron: "17 0 * * *"
+    # 12:43 giờ Việt Nam: kiểm tra bù nếu chưa cập nhật thành công trong ngày.
+    - cron: "43 5 * * *"
   workflow_dispatch: {}
   # Cho phép workflow dự phòng gọi lại đúng quy trình này, không nhân đôi mã.
   workflow_call: {}
