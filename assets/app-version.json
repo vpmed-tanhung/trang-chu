@@ -1,10 +1,10 @@
 {
-  "version": "2026.12.02.1",
-  "displayVersion": "5.8.24",
-  "updatedAt": "2026-12-02T17:35:20+07:00",
-  "note": "Tự đồng bộ Bài viết mới và Lưu trữ trong Bản tin Dược.",
-  "buildId": "v5.8.24-2026.12.02.1",
+  "version": "2026.12.02.2",
+  "displayVersion": "5.8.25",
+  "updatedAt": "2026-12-02T17:56:33+07:00",
+  "note": "Đồng bộ Bài viết mới và Lưu trữ từ toàn bộ kho tài liệu theo quyền xem.",
+  "buildId": "v5.8.25-2026.12.02.2",
   "clinicalDataVersion": "sha256-44a28a13708ac571934c11ee",
-  "previousVersion": "2026.12.01.8",
-  "previousDisplayVersion": "5.8.23"
+  "previousVersion": "2026.12.02.1",
+  "previousDisplayVersion": "5.8.24"
 }

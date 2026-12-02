@@ -12,6 +12,7 @@
   const INTERACTION_BULLETIN_ID = 'a787af00-1f05-5b9d-bbc9-484df524b84c';
   const PUBLIC_CATEGORIES = {bulletin:['Bản tin Dược'], guide:['Hướng dẫn sử dụng']};
   const PUBLIC_FIELDS = 'id,kind,title,summary,category,file_size,storage_path,created_at,document_date';
+  const archiveMonth = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit'});
   const KINDS = {
     drug: {title:'Thông tin thuốc', categories:['Thông tin thuốc','Tờ hướng dẫn sử dụng thuốc','Cảnh báo an toàn']},
     guide: {title:'Hướng dẫn sử dụng', categories:['Hướng dẫn sử dụng','Quy trình thao tác','Hướng dẫn phần mềm']},
@@ -158,7 +159,7 @@
     return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('vi-VN', {timeZone:'Asia/Ho_Chi_Minh'});
   }
   function monthKey(value) {
-    return new Date(value).toLocaleDateString('sv-SE', {timeZone:'Asia/Ho_Chi_Minh'}).slice(0,7);
+    return archiveMonth.format(new Date(value));
   }
   function documentDate(record) {
     return record.document_date || record.created_at;
@@ -220,12 +221,15 @@
     if (retry) state.append(button('Thử lại','btn btn-soft',retry));
     container.replaceChildren(state);
   }
+  function panelRecords(panel) {
+    if (!panel.month) return records.filter(record => record.kind === panel.kind);
+    return records.filter(record => monthKey(documentDate(record)) === panel.month);
+  }
   function matching(panel) {
     const query = normalize(panel.query.value.trim());
-    return records.filter((record) => record.kind === panel.kind &&
+    return panelRecords(panel).filter((record) =>
       (!query || normalize([record.title,record.summary,record.keywords,record.category,record.file_name].join(' ')).includes(query)) &&
-      (!panel.category.value || record.category === panel.category.value) &&
-      (!panel.month || monthKey(documentDate(record)) === panel.month));
+      (!panel.category.value || record.category === panel.category.value));
   }
   function interactionSearch(value) {
     return normalize(value).replace(/[^a-z0-9]+/g, ' ').trim();
@@ -340,7 +344,7 @@
   }
   function renderPanel(panel) {
     const catalog = panel.catalog;
-    const showCatalog = Boolean(catalog && auth?.profile?.status === 'approved' && panel.category.value === INTERACTION_CATEGORY);
+    const showCatalog = Boolean(catalog && !panel.month && auth?.profile?.status === 'approved' && panel.category.value === INTERACTION_CATEGORY);
     if (catalog) {
       catalog.root.hidden = !showCatalog;
       catalog.heading.hidden = !showCatalog;
@@ -377,7 +381,10 @@
     panel.next.disabled = panel.page >= pages;
   }
   function selectCategory(panel, category) {
-    if (panel.category.value === category) return;
+    if (panel.month) {
+      panel.month = '';
+      renderCategoryOptions(panel);
+    } else if (panel.category.value === category) return;
     panel.category.value = category;
     applyCategory(panel);
   }
@@ -385,17 +392,18 @@
     panel.page = 1;
     renderPanel(panel);
   }
-  function newestBulletins() {
-    return records.filter(record => record.kind === 'bulletin')
-      .sort((a,b) => new Date(b.created_at) - new Date(a.created_at) || b.id.localeCompare(a.id));
+  function newestFirst(entries) {
+    return [...entries].sort((a,b) => new Date(b.created_at) - new Date(a.created_at) || b.id.localeCompare(a.id));
   }
   function renderSidebar() {
-    const entries = newestBulletins();
+    const entries = newestFirst(records);
     const categories = $('library-bulletin-categories'), recent = $('library-bulletin-recent'), archives = $('library-bulletin-archives');
     categories.replaceChildren(); recent.replaceChildren(); archives.replaceChildren();
     if (loading || loadError) return;
     const counts = new Map();
-    for (const record of entries) counts.set(record.category,(counts.get(record.category)||0)+1);
+    for (const record of records) {
+      if (record.kind === 'bulletin') counts.set(record.category,(counts.get(record.category)||0)+1);
+    }
     for (const category of [...new Set([...categoriesFor('bulletin'),...counts.keys()])]) {
       const item = node('li');
       const link = button('','library-filter-link',() => {
@@ -422,11 +430,12 @@
         panel.month = month;
         panel.category.value = '';
         panel.query.value = '';
+        renderCategoryOptions(panel);
         applyCategory(panel);
       }));
       archives.append(item);
     }
-    if (!entries.length) { recent.append(node('li','','Chưa có bản tin.')); archives.append(node('li','','Chưa có bản tin.')); }
+    if (!entries.length) { recent.append(node('li','','Chưa có tài liệu.')); archives.append(node('li','','Chưa có tài liệu.')); }
   }
   const portalQuery = $('portal-query');
   const portalResults = $('portal-results');
@@ -438,7 +447,7 @@
   function portalFeed() {
     portalUpdates.replaceChildren();
     if (!internal()) {
-      const recent = newestBulletins().filter(publicRecord);
+      const recent = newestFirst(records.filter(record => record.kind === 'bulletin' && publicRecord(record)));
       for (const record of recent) {
         const link = documentLink(record,record.title,'');
         link.prepend(node('time','',formatDate(documentDate(record))));
@@ -560,13 +569,17 @@
     if (event.key === 'Escape') {portalQuery.value='';portalSearch();}
   });
 
+  function renderCategoryOptions(panel) {
+    const current = panel.category.value;
+    const defaults = panel.month ? [] : categoriesFor(panel.kind);
+    const options = [...new Set([...defaults,...panelRecords(panel).map(record => record.category)])];
+    panel.category.replaceChildren(new Option('Tất cả chuyên mục',''),...options.map(value => new Option(value,value)));
+    panel.category.value = options.includes(current) ? current : '';
+  }
   function renderAll() {
     updatePortal();
     for (const panel of panels.values()) {
-      const current = panel.category.value;
-      const options = [...new Set([...categoriesFor(panel.kind),...records.filter(r=>r.kind===panel.kind).map(r=>r.category)])];
-      panel.category.replaceChildren(new Option('Tất cả chuyên mục',''),...options.map(value => new Option(value,value)));
-      panel.category.value = options.includes(current) ? current : '';
+      renderCategoryOptions(panel);
       renderPanel(panel);
     }
     for (const kind of ['drug','guide']) {
@@ -701,7 +714,11 @@
       panel.query.addEventListener('input',()=>applyCategory(panel));
       panel.category.addEventListener('change',()=>applyCategory(panel));
       panel.refresh.addEventListener('click',refresh);
-      panel.clearMonth.addEventListener('click',()=>{panel.month='';panel.page=1;renderPanel(panel);});
+      panel.clearMonth.addEventListener('click',() => {
+        panel.month = '';
+        renderCategoryOptions(panel);
+        applyCategory(panel);
+      });
       panel.previous.addEventListener('click',()=>{panel.page--;renderPanel(panel);});
       panel.next.addEventListener('click',()=>{panel.page++;renderPanel(panel);});
     });
