@@ -1,5 +1,5 @@
 d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c  ./.gitattributes
-bb00af0e1a6e8974b378f5860e60c8bd0b3c92007030ced9347107c116b20777  ./.github/workflows/cap-nhat-canh-bao-duoc.yml
+830bfe5534f256d13a48c0dd4f820c203f88bbaa3e6bb6c9e1ead2e291a4f791  ./.github/workflows/cap-nhat-canh-bao-duoc.yml
 c84f048764c8215fa62800439cdbb60038bdff959cccc5eb96d47acaa3cfbef8  ./.github/workflows/du-phong-cap-nhat-canh-bao-duoc.yml
 4fbd0a19086b903807d1685191c773a98c150a543dc9effc9dddcfa619492566  ./.github/workflows/quality-gate.yml
 8b332b42e642d0103f4d25f758500777bff907d55c86a63a7c2941aace2599e3  ./.gitignore

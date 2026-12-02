@@ -1,7 +1,7 @@
 name: Cập nhật dữ liệu Cảnh báo dược
 run-name: >-
   Cập nhật Cảnh báo dược •
-  ${{ github.event_name == 'schedule' && 'Tự động buổi sáng' || 'Chạy thủ công' }}
+  ${{ github.event_name == 'schedule' && 'Tự động theo lịch' || 'Chạy thủ công' }}
 
 on:
   schedule:
