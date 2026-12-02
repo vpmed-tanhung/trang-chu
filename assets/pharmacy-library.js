@@ -5,6 +5,7 @@
   const BUCKET = 'pharmacy-pdfs';
   const MAX_BYTES = 20 * 1024 * 1024;
   const PAGE_SIZE = 6;
+  const REFRESH_INTERVAL_MS = 60 * 1000;
   const PDF_URL_TTL_SECONDS = 3600;
   const PDF_URL_RENEWAL_MS = 5 * 60 * 1000;
   const INTERACTION_CATEGORY = 'Tương tác thuốc';
@@ -29,6 +30,7 @@
     ['Thuốc xịt mũi BENITA.pdf', 'Benita - VD-23879-15.pdf']
   ]);
   let auth = null, records = [], loading = false, loadError = '', loadSequence = 0;
+  let refreshing = false, recordSnapshot = '';
   let uploadBusy = false, uploadKind = 'bulletin', fileSequence = 0, previewUrl = '', editingRecord = null;
   const panels = new Map();
   const signedPdfs = new Map();
@@ -170,12 +172,18 @@
   function updateAdminControls() {
     document.querySelectorAll('[data-library-upload]').forEach((element) => {element.hidden = !isAdmin();});
   }
-  async function refresh() {
+  async function refresh({background = false} = {}) {
+    if (background && refreshing) return;
     const client = readClient();
-    if (!client) {loadError = 'Cần kết nối mạng để tải tài liệu.';renderAll();return;}
+    if (!client) {
+      if (!background) {loadError = 'Cần kết nối mạng để tải tài liệu.';renderAll();}
+      return;
+    }
     const guest = !auth;
     const sequence = ++loadSequence;
-    loading = true; loadError = ''; renderAll();
+    refreshing = true;
+    if (!background) {loading = true; loadError = ''; renderAll();}
+    let changed = false;
     try {
       const all = [];
       for (let offset = 0; ; offset += 200) {
@@ -187,12 +195,22 @@
         all.push(...result.data);
         if (result.data.length < 200) break;
       }
-      records = (guest ? all.filter((record) => PUBLIC_CATEGORIES[record.kind]?.includes(record.category)) : all)
-        .sort((a,b) => new Date(documentDate(b)) - new Date(documentDate(a)));
+      const visible = guest ? all.filter(publicRecord) : all;
+      const snapshot = JSON.stringify(visible);
+      changed = snapshot !== recordSnapshot || Boolean(loadError);
+      if (changed) {
+        recordSnapshot = snapshot;
+        records = visible.sort((a,b) => new Date(documentDate(b)) - new Date(documentDate(a)));
+        loadError = '';
+      }
     } catch (error) {
-      if (sequence === loadSequence) loadError = errorMessage(error);
+      if (sequence === loadSequence && !background) loadError = errorMessage(error);
     } finally {
-      if (sequence === loadSequence) { loading = false; renderAll(); }
+      if (sequence === loadSequence) {
+        refreshing = false;
+        loading = false;
+        if (!background || changed) renderAll();
+      }
     }
   }
   function emptyState(container, title, message, retry) {
@@ -367,8 +385,12 @@
     panel.page = 1;
     renderPanel(panel);
   }
+  function newestBulletins() {
+    return records.filter(record => record.kind === 'bulletin')
+      .sort((a,b) => new Date(b.created_at) - new Date(a.created_at) || b.id.localeCompare(a.id));
+  }
   function renderSidebar() {
-    const entries = records.filter((record) => record.kind === 'bulletin');
+    const entries = newestBulletins();
     const categories = $('library-bulletin-categories'), recent = $('library-bulletin-recent'), archives = $('library-bulletin-archives');
     categories.replaceChildren(); recent.replaceChildren(); archives.replaceChildren();
     if (loading || loadError) return;
@@ -388,7 +410,7 @@
       link.append(node('span','',category),node('span','',String(count)));
       item.append(link); categories.append(item);
     }
-    for (const record of entries.slice(0,5)) {
+    for (const record of entries) {
       const item = node('li'); item.append(documentLink(record,record.title,'')); recent.append(item);
     }
     const months = new Map();
@@ -398,7 +420,8 @@
       item.append(button(`Tháng ${month.slice(5)}/${month.slice(0,4)} (${count})`,'',() => {
         const panel = panels.get('bulletin');
         panel.month = month;
-        if (panel.category.value === INTERACTION_CATEGORY) panel.category.value = '';
+        panel.category.value = '';
+        panel.query.value = '';
         applyCategory(panel);
       }));
       archives.append(item);
@@ -415,7 +438,7 @@
   function portalFeed() {
     portalUpdates.replaceChildren();
     if (!internal()) {
-      const recent = records.filter(record => record.kind === 'bulletin' && publicRecord(record));
+      const recent = newestBulletins().filter(publicRecord);
       for (const record of recent) {
         const link = documentLink(record,record.title,'');
         link.prepend(node('time','',formatDate(documentDate(record))));
@@ -694,10 +717,15 @@
     clearSignedPdfs();auth=event.detail;renderAll();if(!isAdmin() && uploadDialog.open && !uploadBusy)uploadDialog.close();
   });
   window.addEventListener('vpmed-auth-offline',()=>{
-    clearSignedPdfs();auth=null; records=[]; loadSequence++; loading=false; loadError='Cần kết nối mạng để xem kho tài liệu.';renderAll();
+    clearSignedPdfs();auth=null; records=[]; recordSnapshot=''; loadSequence++; refreshing=false; loading=false; loadError='Cần kết nối mạng để xem kho tài liệu.';renderAll();
   });
   window.addEventListener('online',refresh);
-  document.addEventListener('visibilitychange',() => {if (!document.hidden) schedulePdfLinks();});
-  window.setInterval(() => {if (!document.hidden) schedulePdfLinks();},60000);
+  function updateVisibleLibrary() {
+    if (document.hidden) return;
+    schedulePdfLinks();
+    if (navigator.onLine) refresh({background:true});
+  }
+  document.addEventListener('visibilitychange',updateVisibleLibrary);
+  window.setInterval(updateVisibleLibrary,REFRESH_INTERVAL_MS);
   if(window.VPMED_AUTH) applyAuth(window.VPMED_AUTH); else refresh();
 })();

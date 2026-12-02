@@ -2,7 +2,7 @@
 <html lang="vi" class="vpmed-auth-checking">
 <head>
   <meta charset="utf-8">
-  <meta name="vpmed-build-version" content="2026.12.01.8">
+  <meta name="vpmed-build-version" content="2026.12.02.1">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#075f9f">
   <meta name="application-name" content="VPMED Dược lâm sàng">
@@ -214,7 +214,7 @@
         </div>
         <aside class="library-sidebar" aria-label="Thông tin bản tin">
           <div class="library-sidebar-block"><h3>Chuyên mục bản tin</h3><ul id="library-bulletin-categories"></ul></div>
-          <div class="library-sidebar-block"><h3>Bài viết mới</h3><ul id="library-bulletin-recent"></ul></div>
+          <div class="library-sidebar-block"><h3 id="library-bulletin-recent-title">Bài viết mới</h3><ul id="library-bulletin-recent" class="library-recent-list" tabindex="0" aria-labelledby="library-bulletin-recent-title"></ul></div>
           <div class="library-sidebar-block"><h3>Lưu trữ</h3><ul id="library-bulletin-archives"></ul></div>
         </aside>
       </div>
@@ -1108,7 +1108,7 @@ Bảng này dùng cho đơn vị quen tính liều theo mCi/kg. Có thể đối
 </dialog>
 
 <footer class="site-footer">
-  <div>© 2026 Khoa Dược · Bệnh viện VPMED Tân Hưng <span id="vpmedLatestVersion" class="site-version" aria-live="polite">· v5.8.23</span></div>
+  <div>© 2026 Khoa Dược · Bệnh viện VPMED Tân Hưng <span id="vpmedLatestVersion" class="site-version" aria-live="polite">· v5.8.24</span></div>
   <div><a class="nav-evaluation" href="phieu-danh-gia.html" target="_blank" rel="noopener">Phiếu đánh giá phần mềm</a> · <a href="https://www.facebook.com/KhoaDuoc.VPMEDTanHung/" target="_blank" rel="noopener noreferrer">Facebook</a> · Công cụ hỗ trợ, không thay thế đánh giá lâm sàng.</div>
   <details class="site-policy" id="sitePolicy">
     <summary>Chính sách sử dụng và minh bạch nguồn</summary>
@@ -1126,7 +1126,7 @@ Bảng này dùng cho đơn vị quen tính liều theo mCi/kg. Có thể đối
 </footer>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3" integrity="sha384-l8ah+VgaWtk1mvOe9VC+OirC6qHFF4yH7l7mKRidV9MSti3E9F463bMp6ZVN4kuC" crossorigin="anonymous"></script>
 <script defer src="assets/vpmed-access.js?v=20261118-guest-logout"></script>
-<script defer src="assets/platform-shell.js?v=20261201-shared-header"></script>
+<script defer src="assets/platform-shell.js?v=20261202-bulletin-sync"></script>
 <script defer src="assets/disclaimer-gate.js?v=20260822-disclaimer-gate-v1"></script>
 <script defer src="assets/update-notifier.js?v=20261118-major-only"></script>
 </body>

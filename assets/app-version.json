@@ -1,10 +1,10 @@
 {
-  "version": "2026.12.01.8",
-  "displayVersion": "5.8.23",
-  "updatedAt": "2026-12-01T18:55:11+07:00",
-  "note": "Dùng chung thanh điều hướng khi mở trang chủ và công cụ lâm sàng.",
-  "buildId": "v5.8.23-2026.12.01.8",
+  "version": "2026.12.02.1",
+  "displayVersion": "5.8.24",
+  "updatedAt": "2026-12-02T17:35:20+07:00",
+  "note": "Tự đồng bộ Bài viết mới và Lưu trữ trong Bản tin Dược.",
+  "buildId": "v5.8.24-2026.12.02.1",
   "clinicalDataVersion": "sha256-44a28a13708ac571934c11ee",
-  "previousVersion": "2026.12.01.7",
-  "previousDisplayVersion": "5.8.22"
+  "previousVersion": "2026.12.01.8",
+  "previousDisplayVersion": "5.8.23"
 }
