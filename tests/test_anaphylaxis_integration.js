@@ -24,7 +24,7 @@ assert(anaphylaxisView.includes('class="back-home-btn" data-go="home"'),
   'View phản vệ phải có nút quay về dùng chung như các module khác');
 assert(shell.includes("'cap-cuu-phan-ve':"),
   'Platform shell phải đăng ký bundle Cấp cứu phản vệ');
-assert(shell.includes("frame: 'cap-cuu-phan-ve.html?v=20260829-no-clip-v2'"),
+assert(shell.includes("frame: 'cap-cuu-phan-ve.html?v=20261118-tool-access'"),
   'Module phản vệ phải được nạp lười trong view nội bộ');
 assert(index.includes('class="clinical-tool-frame anaphylaxis-frame"') && index.includes('scrolling="no"'),
   'Khung phản vệ phải tắt thanh cuộn riêng');
@@ -55,7 +55,6 @@ const orderedModules = [
   'Cấp cứu phản vệ',
   'Phân tích y lệnh nội trú',
   'Rà soát đơn thuốc BHYT',
-  'Kiểm tra tương tác thuốc',
   'Tính liều kháng sinh & CrCl/eGFR',
   'Tính liều kháng sinh Nhi',
   'Danh mục kháng sinh nội trú',
@@ -74,6 +73,11 @@ for (const title of orderedModules) {
   assert(position > previousPosition, `Thứ tự module chưa đúng tại: ${title}`);
   previousPosition = position;
 }
+assert(!index.includes('data-open="interactions"') && !index.includes('id="view-interactions"'),
+  'Trang chủ đã gỡ module tương tác thuốc riêng');
+const bulletinLibrary = fs.readFileSync(path.join(root, 'assets/pharmacy-library.js'), 'utf8');
+assert(bulletinLibrary.includes("'Tương tác thuốc'"),
+  'Bản tin Dược phải giữ chuyên mục Tương tác thuốc');
 assert(index.indexOf('assets/navy-theme.css') > index.indexOf('assets/platform-shell.css'),
   'Theme Navy phải được nạp cuối để đồng bộ các module hiện có');
 
@@ -121,7 +125,7 @@ assert(moduleHtml.includes('https://vbpl.vn/boyte/Pages/vbpq-van-ban-goc.aspx?It
 
 for (const cached of [
   "'./assets/navy-theme.css?v=20260828-original-colors-pulse-v2'",
-  "'./cap-cuu-phan-ve.html?v=20260829-no-clip-v2'"
+  "'./cap-cuu-phan-ve.html?v=20261118-tool-access'"
 ]) {
   assert(worker.includes(cached), `Service worker thiếu tài nguyên ${cached}`);
 }

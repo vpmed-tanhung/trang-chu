@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.supabase.co; img-src 'self' data:; object-src 'self' blob:; frame-src 'self' blob:; style-src 'self'; script-src 'self'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Hướng dẫn sử dụng &#8211; Khoa Dược Bệnh viện VPMED TÂN HƯNG</title>
+<meta name="description" content="Thư mục hướng dẫn sử dụng thuốc của Khoa Dược Bệnh viện VPMED Tân Hưng.">
+<link rel="stylesheet" href="assets/css/style.css?v=1.1.8">
+<link rel="stylesheet" href="assets/css/medical-ui-v2.css?v=20260910-ui-v6">
+<link rel="stylesheet" href="assets/css/access-label-cleanup-v2.css">
+<link rel="stylesheet" href="assets/css/header-nav.css?v=20260911-header-v1">
+<link rel="stylesheet" href="assets/css/rounded-ui.css?v=20260911">
+</head>
+<body class="document-page">
+
+<a class="skip-link" href="#noi-dung-chinh">Chuyển đến nội dung chính</a>
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="index.html" aria-label="Trang chủ Khoa Dược, Bệnh viện VPMED Tân Hưng">
+      <img class="brand-logo" src="assets/images/logo-vpmed.png" alt="Logo Bệnh viện VPMED Tân Hưng">
+      <span class="brand-text">
+        <span class="dept">Khoa Dược</span>
+        <span class="hospital">Bệnh Viện VPMED TÂN HƯNG</span>
+      </span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="Mở menu" aria-controls="main-nav" aria-expanded="false">
+      <span></span>
+    </button>
+    <nav class="main-nav" id="main-nav" aria-label="Điều hướng chính">
+      <ul>
+        <li class="nav-dropdown-item intro-nav-item">
+          <button class="nav-dropdown-trigger intro-nav-trigger active" id="intro-nav-trigger" type="button" aria-expanded="false" aria-controls="intro-nav-menu">Giới thiệu <span aria-hidden="true">▾</span></button>
+          <div class="nav-dropdown-menu intro-nav-menu" id="intro-nav-menu" hidden>
+            <a href="index.html#gioi-thieu">Giới thiệu chung</a>
+            <a href="index.html#chuc-nang">Chức năng &#8211; nhiệm vụ</a>
+            <a href="index.html#to-chuc">Cơ cấu tổ chức</a>
+            <a href="index.html#ban-tin">Bản tin Dược lâm sàng</a>
+            <a href="thong-tin-thuoc.html">Thông tin thuốc</a>
+            <a href="huong-dan-su-dung.html" class="active" aria-current="page">Hướng dẫn sử dụng</a>
+          </div>
+        </li>
+        <li><a href="index.html#lien-he">Liên hệ</a></li>
+      </ul>
+    </nav>
+    <div class="global-auth-slot" data-global-auth-slot aria-live="polite"></div>
+  </div>
+</header>
+
+<main id="noi-dung-chinh">
+  <section class="document-hero">
+    <div class="container">
+      <a class="back-link" href="index.html" aria-label="Quay về Trang chủ">&#8592; Trang chủ</a>
+      <div class="document-hero-grid">
+        <div>
+          <div class="kicker">Chuyên mục</div>
+          <h1>Hướng dẫn sử dụng</h1>
+        </div>
+        <div class="document-staff-actions">
+          <div class="document-staff-controls" id="document-staff-controls" hidden>
+            <span class="document-staff-badge">Nhân viên Khoa Dược</span>
+            <button class="document-add-button" id="open-instruction-upload" type="button" hidden>
+              <span aria-hidden="true">+</span> Thêm HDSD
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="instruction-search-section" aria-label="Danh sách hướng dẫn sử dụng thuốc">
+    <div class="container">
+      <div class="instruction-search-panel">
+        <label class="instruction-search-field" for="instruction-search-input">
+          <span>Tìm kiếm hướng dẫn sử dụng</span>
+          <input id="instruction-search-input" type="search" placeholder="Nhập tên thuốc hoặc hoạt chất" autocomplete="off">
+        </label>
+        <p class="instruction-search-summary" id="instruction-search-summary" aria-live="polite"></p>
+      </div>
+
+      <div class="instruction-directory" id="instruction-directory">
+        <p class="instruction-empty">Đang cập nhật danh sách tài liệu...</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog class="document-upload-dialog" id="instruction-upload-dialog" aria-labelledby="instruction-upload-title">
+  <form id="instruction-upload-form">
+    <div class="document-upload-header">
+      <div>
+        <div class="kicker">Hướng dẫn sử dụng</div>
+        <h2 id="instruction-upload-title">Thêm tờ HDSD PDF</h2>
+      </div>
+      <button class="document-dialog-close" id="close-instruction-upload" type="button" aria-label="Đóng">×</button>
+    </div>
+    <div class="document-upload-grid">
+      <div class="document-upload-fields">
+        <label class="document-form-field">
+          <span>Tệp HDSD PDF</span>
+          <input id="instruction-pdf-file" type="file" accept="application/pdf,.pdf" required>
+        </label>
+        <label class="document-form-field">
+          <span>Tên thuốc / tên tờ HDSD</span>
+          <input id="instruction-pdf-title" type="text" maxlength="240" required>
+          <small>Nhập tên thuốc chính xác để hệ thống tự đối chiếu với Thông tin thuốc.</small>
+        </label>
+        <p class="document-upload-status" id="instruction-upload-status" role="status" aria-live="polite"></p>
+      </div>
+      <div class="document-pdf-preview-wrap">
+        <div class="document-pdf-preview-label">Xem PDF để kiểm tra tờ HDSD</div>
+        <object id="instruction-pdf-preview" class="document-pdf-preview" type="application/pdf" aria-label="Bản xem trước tờ HDSD">
+          <p>Trình duyệt không hỗ trợ xem trước PDF.</p>
+        </object>
+        <p class="document-pdf-preview-empty" id="instruction-pdf-preview-empty">Chọn một tệp PDF để xem trước.</p>
+      </div>
+    </div>
+    <div class="document-upload-actions">
+      <button class="document-upload-cancel" id="cancel-instruction-upload" type="button">Hủy</button>
+      <button class="document-upload-submit" id="submit-instruction-upload" type="submit">Thêm HDSD</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="footer-disclaimer">
+  <strong>MIỄN TRỪ TRÁCH NHIỆM PHÁP LÝ:</strong>
+  <em>
+    Thông tin trên website này chỉ mang tính chất tham khảo; không được xem là tư vấn y khoa và không nhằm mục đích thay thế cho tư vấn, chẩn đoán hoặc điều trị từ nhân viên y tế tại bệnh viện. Khi có vấn đề về sức khỏe hoặc cần hỗ trợ cấp cứu, người đọc cần liên hệ cơ sở y tế gần nhất.
+  </em>
+</div>
+
+<footer class="site-footer" id="lien-he">
+  <div class="container">
+    <div>
+      <h5>Khoa Dược &#8211; Bệnh Viện VPMED TÂN HƯNG</h5>
+      <p>Địa chỉ: Số 1 Tô Ngọc Vân, Phường Tân Hưng, TP.Hải Phòng, Việt Nam</p>
+      <p>Email: khoaduoc@vpmed.vn</p>
+    </div>
+    <div>
+      <h5>Liên kết</h5>
+      <ul>
+        <li><a href="index.html">Giới thiệu khoa</a></li>
+        <li><a href="index.html#ban-tin">Bản tin Dược lâm sàng</a></li>
+        <li><a href="index.html#chuc-nang">Chức năng &#8211; nhiệm vụ</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5>Liên hệ nhanh</h5>
+      <ul>
+        <li>Tổng đài: 1900 58 88 58</li>
+        <li>Trực thường trú: 0986.386.576 (Ds. Tuyên)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 Bệnh Viện VPMED TÂN HƯNG. Bản quyền thuộc Khoa Dược. · <span id="vpmedLatestVersion" data-app-version>v5.9.10</span></div>
+</footer>
+
+<script src="assets/js/instructions-data.js?v=1.1.8"></script>
+<script src="assets/js/server-config.js?v=20260918-app-version-v5910"></script>
+<script src="assets/js/global-auth.js?v=20260918-audit-bridge-v2"></script>
+<script src="assets/js/device-compat.js?v=1.1.8"></script>
+<script src="assets/js/title-editor.js?v=1.1.8"></script>
+<script src="assets/js/instructions.js?v=1.1.8"></script>
+<script src="assets/js/instructions-secure.js?v=1.1.8"></script>
+<script src="assets/js/main.js?v=20260911-header-v1"></script>
+</body>
+</html>

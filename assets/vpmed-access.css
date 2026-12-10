@@ -1,4 +1,9 @@
-html.vpmed-auth-checking .topbar,html.vpmed-auth-checking .app-shell,html.vpmed-auth-checking .site-footer{visibility:hidden!important}
+html.vpmed-auth-checking.vpmed-private-entry :is(.topbar,.app-shell,.site-footer){visibility:hidden!important}
+html.vpmed-auth-checking :is([data-internal-only],.app-shell .view:not(#view-home)){display:none!important}
+html.vpmed-auth-checking #disclaimerGate:not(:has(#disclaimerGateCloseBtn:not([hidden]))){display:none!important}
+html.vpmed-auth-checking:not(.vpmed-private-entry) body.disclaimer-gate-open:not(:has(#disclaimerGateCloseBtn:not([hidden]))){overflow:visible}
+.home-guest-login{display:none}
+html.vpmed-auth-checking:not(.vpmed-private-entry) .home-guest-login{display:inline-flex;align-items:center;min-height:40px}
 .home-user-account{position:relative;flex:0 0 auto;max-width:250px}
 .home-user-account[hidden],.home-user-menu[hidden],.home-admin-link[hidden]{display:none!important}
 .home-user-trigger{width:100%;min-width:190px;max-width:250px;display:flex;align-items:center;gap:9px;padding:7px 10px 7px 8px;border:1px solid #d6e5ef;border-radius:14px;background:#fff;color:#102d45;box-shadow:0 5px 15px rgba(16,45,69,.08);text-align:left;cursor:pointer}

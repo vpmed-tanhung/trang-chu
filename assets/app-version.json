@@ -1,10 +1,10 @@
 {
-  "version": "2026.08.31.70",
-  "displayVersion": "5.7.8",
-  "updatedAt": "2026-08-31T14:50:36+07:00",
-  "note": "Rà soát toàn bộ 51 liên kết nguồn; mở trực tiếp tệp PDF và giữ duy nhất công cụ tra cứu gốc Cục Quản lý Dược.",
-  "buildId": "v5.7.8-all-direct-source-pdfs-20260831-70",
-  "clinicalDataVersion": "sha256-e9fc0d40d717dfd17e9ca687",
-  "previousVersion": "2026.08.31.69",
-  "previousDisplayVersion": "5.7.7"
+  "version": "2026.12.10.1",
+  "displayVersion": "5.8.26",
+  "updatedAt": "2026-12-10T08:06:00+07:00",
+  "note": "Sửa luồng mở PDF trên thiết bị di động; cập nhật bộ nhớ đệm ứng dụng.",
+  "buildId": "v5.8.26-2026.12.10.1",
+  "clinicalDataVersion": "sha256-44a28a13708ac571934c11ee",
+  "previousVersion": "2026.12.02.2",
+  "previousDisplayVersion": "5.8.25"
 }

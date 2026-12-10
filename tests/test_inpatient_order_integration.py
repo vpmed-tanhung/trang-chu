@@ -16,14 +16,14 @@ def test_inpatient_order_feature_is_wired_without_regressing_rx_review():
     assert inpatient_bundle.index(shared_layout_css) < inpatient_bundle.index(module_css)
     assert 'data-open="inpatient-order"' in html
     assert 'id="view-inpatient-order"' in html
-    assert 'assets/inpatient-order-review.js?v=20260829-ai-availability-v1' in shell
+    assert 'assets/inpatient-order-review.js?v=20261118-stock-ids' in shell
     assert "'inpatient-order'" in unified
 
     # Các sửa mới nhất của module rà soát đơn BHYT phải được giữ nguyên khi merge.
     assert 'phân biệt thiếu mã bệnh với mã bệnh chưa thật sự phù hợp' in html
     assert 'HDSD/SPC Cục QLD · Dược thư QGVN III · Phác đồ/Hướng dẫn BYT' in html
     assert 'TT20/2022 · TT37/2024 · TT01/2025 · NĐ188/2025' in html
-    assert 'assets/prescription-check.js?v=20260827-ocr-complete-v1' in shell
+    assert 'assets/prescription-check.js?v=20261118-stock-ids' in shell
 
 
 def test_inpatient_order_artifacts_are_present():
@@ -85,9 +85,9 @@ def test_inpatient_ai_identity_is_catalog_grounded_and_not_hardcoded():
     client = (ROOT / 'assets' / 'inpatient-order-review.js').read_text(encoding='utf-8')
     gs = (ROOT / 'apps-script' / 'inpatient-order-review.gs').read_text(encoding='utf-8')
 
-    catalog_asset = 'assets/inpatient_medicines_20260707.js?v=20260828-ai-identity-v1'
-    identity_asset = 'assets/inpatient-drug-identity.js?v=20260828-brand-preserve-v3'
-    review_asset = 'assets/inpatient-order-review.js?v=20260829-ai-availability-v1'
+    catalog_asset = 'assets/inpatient_medicines_20260707.js?v=20261118-stock-ids'
+    identity_asset = 'assets/inpatient-drug-identity.js?v=20261118-stock-ids'
+    review_asset = 'assets/inpatient-order-review.js?v=20261118-stock-ids'
     inpatient_bundle = shell.split("'inpatient-order': {", 1)[1].split("'petct-dose':", 1)[0]
     assert inpatient_bundle.index(catalog_asset) < inpatient_bundle.index(identity_asset) < inpatient_bundle.index(review_asset)
     assert 'VPMED_INPATIENT_MEDICINES_20260707' in identity
@@ -201,23 +201,15 @@ def test_inpatient_order_has_deterministic_renal_safety_layer():
     assert 'liều nạp' in gs
 
 
-def test_splash_screen_is_restored_and_waits_for_real_init_events():
+def test_homepage_has_no_splash_screen_and_keeps_auth_gate():
     html = (ROOT / 'index.html').read_text(encoding='utf-8')
-    loader = (ROOT / 'assets' / 'system-loader.js').read_text(encoding='utf-8')
-    assert 'id="systemLoader"' in html
-    assert 'id="systemLoaderBar"' in html
-    assert 'id="systemLoaderPercent"' in html
-    assert "classList.add('vpmed-auth-checking','system-loading')" in html
-    assert 'assets/system-loader.js?v=20260828-init-flow-v3' in html
-    for event_name in ['vpmed-auth-ready', 'vpmed-auth-offline', 'vpmed:shell-ready', 'vpmed:feature-open']:
-        assert event_name in loader
-    assert "detail.source !== 'initial'" in loader
-    assert 'state.windowLoaded' in loader
-    assert 'MIN_VISIBLE_MS = 2800' in loader
-    assert "return 'Hệ thống đã sẵn sàng'" in loader
-    assert 'allInitReady()' in loader
-    assert 'target = 100' in loader
-    assert 'finishIfReady()' in loader
+    access = (ROOT / 'assets' / 'vpmed-access.js').read_text(encoding='utf-8')
+    assert 'systemLoader' not in html
+    assert 'system-loader' not in html
+    assert 'system-loading' not in html
+    assert '<html lang="vi" class="vpmed-auth-checking">' in html
+    assert 'assets/vpmed-access.js' in html
+    assert "classList.remove('vpmed-auth-checking')" in access
 
 
 def test_inpatient_order_restores_automatic_pipeline_and_parser_fallback():

@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   cap-nhat-du-phong:
-    # Chỉ dùng để chạy tay khi cần; ba lịch tự động nằm trong workflow chính.
+    # Chỉ dùng để chạy tay khi cần; lịch tự động nằm trong workflow chính.
     uses: ./.github/workflows/cap-nhat-canh-bao-duoc.yml
     permissions:
       contents: write
