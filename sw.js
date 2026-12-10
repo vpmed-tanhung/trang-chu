@@ -2,7 +2,7 @@
 
 const APP_VERSION = '2026.12.02.2';
 const NAVIGATION_CACHE_RECOVERY_BUILD = '2026.11.18.82';
-const CLINICAL_DATA_VERSION = 'sha256-44a28a13708ac571934c11ee';
+const CLINICAL_DATA_VERSION = 'sha256-e45d05870a3e04bb5c99c8ac';
 const APP_SHELL_CACHE = `vpmed-shell-${APP_VERSION}`;
 const RUNTIME_CACHE = `vpmed-runtime-${APP_VERSION}`;
 const CLINICAL_WEB_CACHE_PREFIX = 'vpmed-clinical-web-';
