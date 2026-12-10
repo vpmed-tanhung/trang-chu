@@ -309,8 +309,15 @@
       });
     }
     const link = pdfLink(label,className);
-    if (record.storage_path) attachPdfPath(link,record.storage_path);
-    else applyPdfHref(link,'');
+    // Mở qua trang trung gian cùng origin: trang này tạo signed URL khi tab
+    // đã được mở bởi thao tác người dùng. Không phụ thuộc vào việc batch
+    // createSignedUrls hoàn tất trước lần chạm đầu tiên (đặc biệt trên mobile).
+    if (record.id && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(record.id)) {
+      link.href = 'xem-pdf.html#' + encodeURIComponent(record.id);
+      link.removeAttribute('aria-disabled');
+    } else {
+      applyPdfHref(link,'');
+    }
     return link;
   }
   function renderItem(record) {
