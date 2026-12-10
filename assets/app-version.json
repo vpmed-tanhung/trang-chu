@@ -1,10 +1,10 @@
 {
-  "version": "2026.12.02.2",
-  "displayVersion": "5.8.25",
-  "updatedAt": "2026-12-02T17:56:33+07:00",
-  "note": "Đồng bộ Bài viết mới và Lưu trữ từ toàn bộ kho tài liệu theo quyền xem.",
-  "buildId": "v5.8.25-2026.12.02.2",
+  "version": "2026.12.10.1",
+  "displayVersion": "5.8.26",
+  "updatedAt": "2026-12-10T08:06:00+07:00",
+  "note": "Sửa luồng mở PDF trên thiết bị di động; cập nhật bộ nhớ đệm ứng dụng.",
+  "buildId": "v5.8.26-2026.12.10.1",
   "clinicalDataVersion": "sha256-44a28a13708ac571934c11ee",
-  "previousVersion": "2026.12.02.1",
-  "previousDisplayVersion": "5.8.24"
+  "previousVersion": "2026.12.02.2",
+  "previousDisplayVersion": "5.8.25"
 }
