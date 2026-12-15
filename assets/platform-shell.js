@@ -50,17 +50,20 @@
   const DOSE_CLINICAL = Object.freeze({
     styles: [
       ...CORE_CLINICAL.styles,
-      'assets/renal-dose-presentation.css?v=20260822-renal-layout-v4-large-clean'
+      'assets/renal-dose-presentation.css?v=20260822-renal-layout-v4-large-clean',
+      'assets/antibiotic-susceptibility.css?v=20260915-amr-v1'
     ],
     scripts: [
       ...CORE_CLINICAL.scripts,
-      'assets/renal-dose-presentation.js?v=20260822-renal-layout-v4-large-clean'
+      'assets/renal-dose-presentation.js?v=20260822-renal-layout-v4-large-clean',
+      'assets/js/antibiotic-susceptibility-data.js?v=20260915-amr-v1',
+      'assets/js/antibiotic-susceptibility.js?v=20260915-amr-v1'
     ]
   });
 
   const PHARMACY_LIBRARY = Object.freeze({
-    styles: ['assets/pharmacy-library.css?v=${build}','assets/pharmacy-home.css?v=20261201-shared-header'],
-    scripts: ['assets/pharmacy-library.js?v=${build}','assets/pharmacy-home.js?v=20261201-portal']
+    styles: ['assets/pharmacy-library.css?v=20261215-bulletin-publication-mobile-tabs','assets/pharmacy-home.css?v=20261201-shared-header'],
+    scripts: ['assets/pharmacy-library.js?v=20261215-bulletin-publication-mobile-tabs','assets/pharmacy-home.js?v=20261201-portal']
   });
   const FEATURE_BUNDLES = Object.freeze({
     home: PHARMACY_LIBRARY,
