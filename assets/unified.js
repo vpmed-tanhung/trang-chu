@@ -165,6 +165,11 @@ async function copyTextToClipboard(text){
     const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok;
   }catch{return false}
 }
+function antibioticSusceptibilityHtml(d){
+  const api=window.KHOA_DUOC_AMR;
+  if(!api||typeof api.renderSummary!=='function')return '';
+  return api.renderSummary(d.active||d.brand||'');
+}
 $('#calc').onclick=()=>{
   const patientCode=String($('#patientCode')?.value||'').trim();
   const age=+$('#age').value,wt=+$('#wt').value,ht=+$('#ht').value,scru=+$('#scr').value;
@@ -219,7 +224,7 @@ $('#calc').onclick=()=>{
       </ul>
       <p>Chỉ áp dụng khi creatinin tương đối ổn định. Không dùng một giá trị CrCl tĩnh để chốt liều trong AKI hoặc khi chức năng thận thay đổi nhanh.</p>
     </section>
-    <section class="result-source-row"><span>Nguồn đối chiếu</span>${directDoseSources(d)}</section>`;
+    ${antibioticSusceptibilityHtml(d)}\n    <section class="result-source-row"><span>Nguồn đối chiếu</span>${directDoseSources(d)}</section>`;
   const copyBtn=$('#output').querySelector('.copy-order-btn');
   if(copyBtn)copyBtn.onclick=async()=>{
     const original=copyBtn.textContent;
