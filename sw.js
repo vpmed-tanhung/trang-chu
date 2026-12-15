@@ -1,7 +1,7 @@
 'use strict';
 
-const APP_VERSION = '2026.12.02.2';
-const NAVIGATION_CACHE_RECOVERY_BUILD = '2026.11.18.82';
+const APP_VERSION = '2026.12.15.1';
+const NAVIGATION_CACHE_RECOVERY_BUILD = '2026.12.15.1';
 const CLINICAL_DATA_VERSION = 'sha256-e45d05870a3e04bb5c99c8ac';
 const APP_SHELL_CACHE = `vpmed-shell-${APP_VERSION}`;
 const RUNTIME_CACHE = `vpmed-runtime-${APP_VERSION}`;
@@ -29,12 +29,12 @@ const APP_SHELL = [
   './assets/responsive-polish.css?v=20260712-balanced',
   './assets/platform-shell.css?v=20261201-shared-header',
   './assets/navy-theme.css?v=20260828-original-colors-pulse-v2',
-  './assets/vpmed-access.js?v=20261118-guest-logout',
-  './assets/vpmed-access.js?v=20261120-pdf-tab',
-  './assets/platform-shell.js?v=20261202-library-archive',
-  './assets/pharmacy-library.css?v=20261202-bulletin-sync',
-  './assets/pharmacy-library.js?v=20261202-library-archive',
-  './assets/pharmacy-pdf.js?v=20261120-pdf-recovery',
+  './assets/vpmed-access.js?v=20261215-bulletin-publication-mobile-tabs',
+  './assets/vpmed-access.js?v=20261215-bulletin-publication-mobile-tabs',
+  './assets/platform-shell.js?v=20261215-bulletin-publication-mobile-tabs',
+  './assets/pharmacy-library.css?v=20261215-bulletin-publication-mobile-tabs',
+  './assets/pharmacy-library.js?v=20261215-bulletin-publication-mobile-tabs',
+  './assets/pharmacy-pdf.js?v=20261215-bulletin-publication-mobile-tabs',
   './assets/pharmacy-home.js?v=20261201-portal',
   './assets/pharmacy-home.css?v=20261201-shared-header',
   './assets/pharmacy-admin-guard.js?v=20261117-permissions-v1',
@@ -51,7 +51,8 @@ const APP_SHELL = [
 const OLD_PDF_SHELL_SCRIPTS = [
   './assets/pharmacy-library.js?v=20261118-public-guides',
   './assets/pharmacy-library.js?v=20261120-pdf-tab',
-  './assets/pharmacy-library.js?v=20261120-pdf-recovery'
+  './assets/pharmacy-library.js?v=20261120-pdf-recovery',
+  './assets/pharmacy-library.js?v=20261210-mobile-pdf'
 ];
 
 const CLINICAL_PATH_PATTERN = /(?:^|\/)(?:data|sources)\/|\/assets\/(?:.*(?:data|database|profile|medicine|alert|icd10|disease|contra|renal|infusion|clinical|dosing|interaction|antibiotic|pharmacovigilance|pregnancy|hepatotoxicity|injectable|stock|source).*)\.(?:js|json|csv)$/i;
