@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.join(__dirname, '..');
-const pages = ['index.html', 'thong-tin-thuoc.html', 'huong-dan-su-dung.html', 'cong-cu-tuong-tac-thuoc.html', 'cong-cu-lieu-khang-sinh.html', 'cong-cu-lieu-nhi.html', 'cong-cu-pet-ct.html'];
+const legacyAuthPages = ['thong-tin-thuoc.html', 'huong-dan-su-dung.html', 'cong-cu-tuong-tac-thuoc.html', 'cong-cu-lieu-khang-sinh.html', 'cong-cu-lieu-nhi.html', 'cong-cu-pet-ct.html'];
 const globalAuth = fs.readFileSync(path.join(root, 'assets/js/global-auth.js'), 'utf8');
 
 assert.ok(globalAuth.includes('khoa-duoc-secure-staff-session'));
@@ -15,10 +15,21 @@ assert.ok(globalAuth.includes('khoa-duoc-auth-changed'));
 const postsSource = fs.readFileSync(path.join(root, 'assets/js/posts.js'), 'utf8');
 assert.ok(postsSource.includes('is_pharmacy_admin'), 'posts.js phải xác thực quyền admin qua RPC is_pharmacy_admin.');
 
-pages.forEach(function (page) {
+legacyAuthPages.forEach(function (page) {
   const source = fs.readFileSync(path.join(root, page), 'utf8');
   assert.ok(source.includes('assets/js/global-auth.js'), page + ' phải dùng đăng nhập toàn trang.');
 });
+
+// Trang chủ đã chuyển sang bộ xác thực VPMED riêng (vpmed-access.js),
+// không dùng global-auth.js của các trang tài liệu legacy. Hai cơ chế không
+// được nạp đồng thời vì dùng hai mô hình phiên và cấu hình khác nhau.
+const homeSource = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const portalAccess = fs.readFileSync(path.join(root, 'assets/vpmed-access.js'), 'utf8');
+assert.ok(homeSource.includes('assets/vpmed-access.js'), 'index.html phải nạp cơ chế xác thực VPMED hiện hành.');
+assert.ok(homeSource.includes('assets/platform-shell.js'), 'index.html phải nạp Platform Shell hiện hành.');
+assert.ok(!homeSource.includes('assets/js/global-auth.js'), 'index.html không được nạp đồng thời cơ chế xác thực legacy.');
+assert.ok(portalAccess.includes('window.VPMED_AUTH'), 'vpmed-access.js phải công bố trạng thái xác thực VPMED.');
+assert.ok(portalAccess.includes('client.auth.getUser'), 'vpmed-access.js phải xác minh phiên người dùng từ Supabase.');
 
 ['index.html', 'thong-tin-thuoc.html', 'huong-dan-su-dung.html'].forEach(function (page) {
   const source = fs.readFileSync(path.join(root, page), 'utf8');
