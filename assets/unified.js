@@ -159,16 +159,16 @@ function copyOrderText(d,displayedDose){
     'Lưu ý: Liều cuối cùng cần đối chiếu chỉ định, vi sinh/MIC, tình trạng thận, lọc máu và TDM khi phù hợp.'
   ].join('\n');
 }
+function antibioticSusceptibilityHtml(d){
+  const api=window.KHOA_DUOC_AMR;
+  if(!api||typeof api.renderSummary!=='function')return '';
+  return api.renderSummary(d.active||d.brand||'');
+}
 async function copyTextToClipboard(text){
   try{
     if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);return true}
     const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok;
   }catch{return false}
-}
-function antibioticSusceptibilityHtml(d){
-  const api=window.KHOA_DUOC_AMR;
-  if(!api||typeof api.renderSummary!=='function')return '';
-  return api.renderSummary(d.active||d.brand||'');
 }
 $('#calc').onclick=()=>{
   const patientCode=String($('#patientCode')?.value||'').trim();
