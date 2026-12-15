@@ -30,7 +30,6 @@ const APP_SHELL = [
   './assets/platform-shell.css?v=20261201-shared-header',
   './assets/navy-theme.css?v=20260828-original-colors-pulse-v2',
   './assets/vpmed-access.js?v=20261215-bulletin-publication-mobile-tabs',
-  './assets/vpmed-access.js?v=20261215-bulletin-publication-mobile-tabs',
   './assets/platform-shell.js?v=20261215-bulletin-publication-mobile-tabs',
   './assets/pharmacy-library.css?v=20261215-bulletin-publication-mobile-tabs',
   './assets/pharmacy-library.js?v=20261215-bulletin-publication-mobile-tabs',
