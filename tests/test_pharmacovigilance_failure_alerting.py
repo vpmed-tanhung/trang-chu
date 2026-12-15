@@ -18,20 +18,19 @@ def _concurrency_group(source: str) -> str:
     return group_match.group(1)
 
 
-def test_both_workflows_share_one_concurrency_group_so_they_never_race():
+def test_backup_workflow_delegates_to_main_and_never_races_with_it():
     main_source = MAIN_WORKFLOW.read_text(encoding="utf-8")
     backup_source = BACKUP_WORKFLOW.read_text(encoding="utf-8")
 
-    main_group = _concurrency_group(main_source)
-    backup_group = _concurrency_group(backup_source)
-
-    assert main_group == backup_group == "cap-nhat-canh-bao-duoc", (
-        "Workflow chính và workflow dự phòng phải dùng chung 1 nhóm "
-        "concurrency, để chạy tay lúc lịch tự động đang chạy không bị "
-        "đè lên nhau."
-    )
+    assert _concurrency_group(main_source) == "cap-nhat-canh-bao-duoc"
     assert "cancel-in-progress: false" in main_source
-    assert "cancel-in-progress: false" in backup_source
+
+    # Workflow dự phòng gọi lại workflow chính (workflow_call) nên thừa hưởng
+    # đúng nhóm concurrency của workflow chính. Nếu tự khai báo cùng nhóm,
+    # GitHub phát hiện "deadlock" giữa workflow gọi và workflow được gọi rồi
+    # hủy lượt chạy, vì vậy workflow dự phòng không được có khối concurrency.
+    assert "uses: ./.github/workflows/cap-nhat-canh-bao-duoc.yml" in backup_source
+    assert not re.search(r"(?m)^concurrency:", backup_source)
 
 
 def test_both_workflows_grant_issues_write_permission():
@@ -45,33 +44,38 @@ def test_both_workflows_grant_issues_write_permission():
             f"{workflow.name} vẫn phải giữ quyền contents: write để "
             "commit/push dữ liệu."
         )
+    # Job gọi workflow tái sử dụng phải cấp đủ quyền cho workflow được gọi.
+    backup_source = BACKUP_WORKFLOW.read_text(encoding="utf-8")
+    assert re.search(r"(?m)^\s{6}issues:\s*write\s*$", backup_source)
+    assert re.search(r"(?m)^\s{6}contents:\s*write\s*$", backup_source)
 
 
-def test_both_workflows_report_and_clear_failures_via_shared_scripts():
-    for workflow in (MAIN_WORKFLOW, BACKUP_WORKFLOW):
-        source = workflow.read_text(encoding="utf-8")
+def test_main_workflow_reports_and_clears_failures_via_shared_scripts():
+    # Workflow dự phòng chạy lại đúng workflow chính nên không lặp lại các bước
+    # này (tránh ghi Issue hai lần cho cùng một lượt lỗi).
+    source = MAIN_WORKFLOW.read_text(encoding="utf-8")
 
-        failure_step = re.search(
-            r"if:\s*failure\(\)\s*\n(?:.*\n)*?\s*run:\s*bash scripts/report_pharmacovigilance_failure\.sh",
-            source,
-        )
-        assert failure_step, (
-            f"{workflow.name} phải gọi report_pharmacovigilance_failure.sh "
-            "khi job lỗi, để tự mở/ghi tiếp Issue theo dõi."
-        )
+    failure_step = re.search(
+        r"if:\s*failure\(\)\s*\n(?:.*\n)*?\s*run:\s*bash scripts/report_pharmacovigilance_failure\.sh",
+        source,
+    )
+    assert failure_step, (
+        f"{MAIN_WORKFLOW.name} phải gọi report_pharmacovigilance_failure.sh "
+        "khi job lỗi, để tự mở/ghi tiếp Issue theo dõi."
+    )
 
-        success_step = re.search(
-            r"if:\s*success\(\)\s*\n(?:.*\n)*?\s*run:\s*bash scripts/close_pharmacovigilance_failure_issue\.sh",
-            source,
-        )
-        assert success_step, (
-            f"{workflow.name} phải gọi close_pharmacovigilance_failure_issue.sh "
-            "khi job thành công, để tự đóng Issue lỗi trước đó."
-        )
+    success_step = re.search(
+        r"if:\s*success\(\)\s*\n(?:.*\n)*?\s*run:\s*bash scripts/close_pharmacovigilance_failure_issue\.sh",
+        source,
+    )
+    assert success_step, (
+        f"{MAIN_WORKFLOW.name} phải gọi close_pharmacovigilance_failure_issue.sh "
+        "khi job thành công, để tự đóng Issue lỗi trước đó."
+    )
 
-        assert "GH_TOKEN: ${{ github.token }}" in source, (
-            f"{workflow.name} cần truyền GH_TOKEN cho gh CLI ở 2 bước trên."
-        )
+    assert source.count("GH_TOKEN: ${{ github.token }}") >= 2, (
+        f"{MAIN_WORKFLOW.name} cần truyền GH_TOKEN cho gh CLI ở 2 bước trên."
+    )
 
 
 def test_failure_and_close_scripts_track_the_same_issue_label():

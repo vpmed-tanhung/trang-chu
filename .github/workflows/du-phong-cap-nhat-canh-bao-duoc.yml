@@ -6,10 +6,15 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   cap-nhat-du-phong:
     # Chỉ dùng để chạy tay khi cần; lịch tự động nằm trong workflow chính.
+    # Khóa concurrency và việc mở/đóng Issue lỗi do workflow chính đảm nhiệm.
+    # Không khai báo concurrency ở đây: trùng nhóm với workflow được gọi sẽ gây
+    # "deadlock" và GitHub tự hủy lượt chạy.
     uses: ./.github/workflows/cap-nhat-canh-bao-duoc.yml
     permissions:
       contents: write
+      issues: write

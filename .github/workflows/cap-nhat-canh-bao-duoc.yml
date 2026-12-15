@@ -20,6 +20,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: cap-nhat-canh-bao-duoc
@@ -150,3 +151,15 @@ jobs:
             fi
             sleep $((RANDOM % 5 + 1))
           done
+
+      - name: Ghi Issue theo dõi khi cập nhật lỗi
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/report_pharmacovigilance_failure.sh
+
+      - name: Tự đóng Issue lỗi khi cập nhật thành công
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/close_pharmacovigilance_failure_issue.sh

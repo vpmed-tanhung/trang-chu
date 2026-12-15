@@ -12,13 +12,17 @@ assert(library.includes("link.href = 'xem-pdf.html#' + encodeURIComponent(record
   'Tài liệu phải mở qua viewer cùng origin, không chờ batch signed URL');
 assert(!library.includes('if (record.storage_path) attachPdfPath(link,record.storage_path)'),
   'Không được gắn luồng mở tài liệu chính vào signed URL nạp bất đồng bộ');
-assert(viewer.includes('assets/pharmacy-pdf.js?v=20261210-mobile-pdf'),
-  'Viewer phải tải bản PDF script mới');
+// Không ghim cứng chuỗi phiên bản: mỗi lần phát hành số ?v= đổi theo. Điều cần
+// bảo vệ là viewer và service worker phải cùng trỏ tới MỘT phiên bản script
+// (lệch phiên bản là nguyên nhân người dùng di động mở PDF bằng bản cache cũ).
+const viewerMatch = viewer.match(/assets\/pharmacy-pdf\.js\?v=([\w.-]+)/);
+assert(viewerMatch, 'Viewer phải tải pharmacy-pdf.js kèm số phiên bản ?v=');
+const pdfVersion = viewerMatch[1];
 assert(pdf.includes("location.replace(pdf.data.signedUrl)"),
   'Viewer phải điều hướng tới signed URL đã xác thực');
 assert(pdf.includes('directLink.href = pdf.data.signedUrl'),
   'Viewer phải có liên kết dự phòng mở PDF');
-assert(worker.includes('pharmacy-library.js?v=20261210-mobile-pdf') &&
-       worker.includes('pharmacy-pdf.js?v=20261210-mobile-pdf'),
-  'Service worker phải cache đúng bản PDF scripts mới');
+assert(worker.includes(`pharmacy-pdf.js?v=${pdfVersion}`) &&
+       worker.includes(`pharmacy-library.js?v=${pdfVersion}`),
+  `Service worker phải cache pharmacy-pdf.js và pharmacy-library.js đúng phiên bản ${pdfVersion} của viewer`);
 console.log('Mobile PDF open regression tests: OK');
