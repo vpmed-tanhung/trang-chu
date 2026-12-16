@@ -28,9 +28,8 @@ assert(worker.includes(`pharmacy-pdf.js?v=${viewerMatch[1]}`),
   `Service worker phải cache pharmacy-pdf.js đúng phiên bản ${viewerMatch[1]} của viewer`);
 assert(worker.includes(`pharmacy-library.js?v=${shellMatch[1]}`),
   `Service worker phải cache pharmacy-library.js đúng phiên bản ${shellMatch[1]} của trang chính`);
-// PDF phải được mở qua blob cùng origin (cửa sổ ứng dụng đã cài không hiển thị
-// PDF khi điều hướng thẳng sang tên miền Supabase), có đường dự phòng mở tab mới.
-assert(pdf.includes('URL.createObjectURL') && pdf.includes('location.replace(blobUrl)'),
-  'Viewer phải mở PDF qua blob URL cùng origin');
+// Điều hướng thẳng tới signed URL (không tải blob chờ đủ cả tệp) và luôn có nút
+// dự phòng mở ở tab mới.
+assert(!pdf.includes('URL.createObjectURL'), 'Không dùng blob: sẽ đứng ở trạng thái đang tải với tệp lớn');
 assert(pdf.includes("directLink.target = '_blank'"), 'Nút dự phòng phải mở PDF ở tab mới');
 console.log('Mobile PDF open regression tests: OK');

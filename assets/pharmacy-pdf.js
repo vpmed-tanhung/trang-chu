@@ -44,32 +44,10 @@
     directLink.target = '_blank';
     directLink.rel = 'noopener noreferrer';
     directLink.hidden = false;
-
-    // Supabase Storage trả tệp kèm "Content-Security-Policy: sandbox", khiến
-    // Chrome/Edge không dựng được PDF khi điều hướng thẳng tới signedUrl (trang
-    // đứng yên hoặc chỉ tải về). Tải tệp về dạng blob cùng origin rồi mở blob
-    // thì trình xem PDF của trình duyệt hoạt động bình thường.
-    status.textContent = 'Đang tải tài liệu…';
-    let blobUrl = '';
-    try {
-      const response = await fetch(pdf.data.signedUrl, {credentials: 'omit', referrerPolicy: 'no-referrer'});
-      if (!response.ok) throw new Error('HTTP ' + response.status);
-      const bytes = await response.blob();
-      blobUrl = URL.createObjectURL(new Blob([bytes], {type: 'application/pdf'}));
-    } catch (fetchError) {
-      console.warn('[VPMED PDF viewer] Không tải được blob, dùng liên kết trực tiếp.', fetchError);
-    }
-
-    if (blobUrl) {
-      directLink.href = blobUrl;
-      directLink.download = 'tai-lieu-khoa-duoc.pdf';
-      status.textContent = 'Đã chuẩn bị xong tài liệu. Nếu PDF chưa tự mở, hãy chạm nút “Mở tệp PDF”.';
-      location.replace(blobUrl);
-      return;
-    }
-
     status.textContent = 'Đã chuẩn bị xong tài liệu. Nếu PDF chưa tự mở, hãy chạm nút “Mở tệp PDF”.';
-    // Điều hướng trong chính tab PDF vừa được mở bởi thao tác chạm của người dùng.
+
+    // Điều hướng thẳng tới PDF để trình duyệt tải và hiển thị dần (không chờ tải
+    // xong cả tệp). Không dùng blob: tệp lớn/mạng chậm sẽ đứng ở "Đang tải".
     location.replace(pdf.data.signedUrl);
   } catch (error) {
     showError('Chưa mở được PDF. Hãy kiểm tra kết nối, trạng thái đăng nhập và thử tải lại tab này.');
