@@ -8,10 +8,16 @@ const viewer = fs.readFileSync(path.join(root, 'xem-pdf.html'), 'utf8');
 const pdf = fs.readFileSync(path.join(root, 'assets/pharmacy-pdf.js'), 'utf8');
 const worker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 
-assert(library.includes("link.href = 'xem-pdf.html#' + encodeURIComponent(record.id)"),
-  'Tài liệu phải mở qua viewer cùng origin, không chờ batch signed URL');
-assert(!library.includes('if (record.storage_path) attachPdfPath(link,record.storage_path)'),
-  'Không được gắn luồng mở tài liệu chính vào signed URL nạp bất đồng bộ');
+// Mở thẳng PDF khi signed URL đã chuẩn bị xong; nếu chưa kịp thì LUÔN có trang
+// xem-pdf.html làm đường dự phòng (không bao giờ để liên kết chết khi bấm sớm).
+assert(library.includes("link.dataset.libraryPdfFallback = 'xem-pdf.html#' + encodeURIComponent(record.id)"),
+  'Mỗi tài liệu phải có liên kết dự phòng qua viewer cùng origin');
+assert(library.includes('attachPdfPath(link,record.storage_path)'),
+  'Tài liệu phải dùng signed URL chuẩn bị sẵn để mở thẳng PDF');
+assert(/else if \(link\.dataset\.libraryPdfFallback\) \{\s*link\.href = link\.dataset\.libraryPdfFallback;/.test(library),
+  'Chưa có signed URL thì href phải rơi về viewer dự phòng');
+assert(library.includes("if (!path || link.dataset.libraryPdfFallback ||"),
+  'Bấm khi chưa có signed URL không được bị chặn nếu đã có viewer dự phòng');
 // Không ghim cứng chuỗi phiên bản: mỗi lần phát hành số ?v= đổi theo. Điều cần
 // bảo vệ là service worker phải cache đúng phiên bản script mà viewer và trang
 // chính đang tải (lệch phiên bản là nguyên nhân mở PDF bằng bản cache cũ).

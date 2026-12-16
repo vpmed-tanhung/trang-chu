@@ -65,7 +65,7 @@
     link.rel = 'noopener noreferrer';
     link.addEventListener('click', (event) => {
       const path = link.dataset.libraryPdfPath;
-      if (!path || signedPdfs.get(path)?.expiresAt > Date.now()) return;
+      if (!path || link.dataset.libraryPdfFallback || signedPdfs.get(path)?.expiresAt > Date.now()) return;
       event.preventDefault();
       applyPdfHref(link, '');
       schedulePdfLinks();
@@ -76,6 +76,9 @@
   function applyPdfHref(link, href) {
     if (href) {
       link.href = href;
+      link.removeAttribute('aria-disabled');
+    } else if (link.dataset.libraryPdfFallback) {
+      link.href = link.dataset.libraryPdfFallback;
       link.removeAttribute('aria-disabled');
     } else {
       link.removeAttribute('href');
@@ -309,12 +312,13 @@
       });
     }
     const link = pdfLink(label,className);
-    // Mở qua trang trung gian cùng origin: trang này tạo signed URL khi tab
-    // đã được mở bởi thao tác người dùng. Không phụ thuộc vào việc batch
-    // createSignedUrls hoàn tất trước lần chạm đầu tiên (đặc biệt trên mobile).
+    // Ưu tiên mở thẳng PDF: liên kết có chữ ký được chuẩn bị sẵn theo lô nên bấm
+    // là mở ngay ở tab mới. Nếu chưa kịp chuẩn bị (mạng chậm, bấm quá sớm), dùng
+    // trang cùng origin xem-pdf.html để tạo liên kết rồi mở.
     if (record.id && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(record.id)) {
-      link.href = 'xem-pdf.html#' + encodeURIComponent(record.id);
-      link.removeAttribute('aria-disabled');
+      link.dataset.libraryPdfFallback = 'xem-pdf.html#' + encodeURIComponent(record.id);
+      if (record.storage_path) attachPdfPath(link,record.storage_path);
+      else applyPdfHref(link,'');
     } else {
       applyPdfHref(link,'');
     }
