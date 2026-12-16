@@ -435,7 +435,7 @@ f0d5d52bf1bada798bfd59a25c638fd1ba996ed92c57d61012c90baff451f89f  ./assets/pharm
 ab7b200315356a6c80fff94e83923074ec4be171e04139f784e788036e73f181  ./assets/pharmacy-home.js
 81937e1d3bd1c2c99f5c1ef88a555300345b9fa5b1c513e466095effc2046a0e  ./assets/pharmacy-library.css
 102cb8b7cb2cb099c00abddf2080c220a1470d532e8480864955e47a2a2f10a9  ./assets/pharmacy-library.js
-6d07b37566bad685e6dfcb3dc0b1ec04d6bdaa231d023660cee0643cb5082226  ./assets/pharmacy-pdf.js
+a09627f5c7708cc805ad3b747001d24d753baa0f76f342eb5c96b1102193a1b2  ./assets/pharmacy-pdf.js
 2ead7c6d77b2cfed7f41e6b2cb2e09cedbed5236d2da151243eed803b36fbc85  ./assets/platform-shell.css
 86a60c0c11f1f2f86327b407678a83f8c12fe04444c27c41a8d413a52a594cb4  ./assets/platform-shell.js
 b5d2db7f2c38117d93dcaf3b46503f15e8cb64040b56e0befb0f19b811b8c1f2  ./assets/pregnancy_lactation.css
@@ -615,7 +615,7 @@ b6775473e6c5799a241d839d69595947baaa826c0cd7584d7b7c23c7a2fa8cf5  ./supabase/the
 58d343bf499573957a704b6678b1699ab44c28c61d403fa045f8fea812810c7a  ./supabase/thu_vien_tai_lieu_duoc.sql
 3c102cafc778527b83798f339204dd0465d2f5b87462a748b0cccd4029a3660a  ./supabase/toi_uu_rls.sql
 195051ed7cad01a94222267ff7ef17a8509c6aadfc156ca2da898d137873864a  ./supabase/trang_chu_va_quyen_bien_tap_khoa_duoc.sql
-f779144cad3b6e859e2f01f480bcb215ba0c79540e9a6b0538abbb4709fa0bea  ./sw.js
+4145a7386e175c014595998ad7df422d0f1f8b02aac4cca2ed8884d488986eb2  ./sw.js
 e259a192369b1cd660439d0aa4ac9f1e61bdb1a4e0fd04834c6bd1bb4612131f  ./tai-khoan.html
 75975e81a47dce783c99a408046bbd3550b0ec97003c687b982438fe80079f42  ./tests/legacy-sep2026/README.md
 8cceb8f01b3fb85894a7a79c50eb0181d68b62e9773c38d1aa564ce0ff20e40c  ./tests/legacy-sep2026/test_global_auth_access.js
@@ -692,4 +692,4 @@ b59595ce54557a8297af04df2382aa7ee01e513bfc0f3c4ea97e2cf0c978473c  ./vpmed-histor
 dc726bab45fb3e70434fdbebb44aaad37437b94a57d17d395ad15fe6d4bf10aa  ./vpmed-interaction-compact.js
 161c0a1e4486c95c6cd161cf5686907e7d67c67502acc357fc783a9bae5909d3  ./vpmed-interaction-multidrug.js
 a71aaa2033c4ddb4e1b9ee0d3d73c6faffb31fe094ccdf9d53007ff51c4f6f1e  ./vpmed-remove-quick-two-drug.js
-91d16c00187b9ed8b0f78d620e506458a2c7cb3dbe1be3b0fbb73fc4bf156d59  ./xem-pdf.html
+46bda4098a123f2bf1edb3020caca2e34db75e9f6421dc09b4afd61675a43bfc  ./xem-pdf.html

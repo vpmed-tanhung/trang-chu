@@ -2,7 +2,15 @@
    sẵn ở trang thư viện. Cách này ổn định hơn trên mạng di động và Safari iOS. */
 (async () => {
   'use strict';
+  const VIEWER_BUILD = '20261216-b';
   const status = document.getElementById('library-pdf-status');
+  const detail = document.getElementById('library-pdf-detail');
+  const step = (text) => { if (detail) detail.textContent = 'Bước: ' + text + ' · bản ' + VIEWER_BUILD; };
+  const fail = (where, error) => {
+    const reason = error ? ((error.name || 'Error') + ': ' + (error.message || error)) : '';
+    if (detail) detail.textContent = 'Lỗi tại bước "' + where + '": ' + reason + ' · bản ' + VIEWER_BUILD;
+    console.error('[VPMED PDF viewer]', where, error);
+  };
   const directLink = document.getElementById('library-pdf-direct');
   let id = '';
   try { id = decodeURIComponent(location.hash.slice(1)); } catch (_) { /* hash sai định dạng */ }
@@ -18,13 +26,43 @@
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   }
 
+  // Yêu cầu GET đơn giản (không Range/không header tùy chỉnh) để không bị chặn ở
+  // bước preflight CORS; báo tiến độ để người dùng biết trang không bị treo.
+  async function downloadWithProgress(url, onProgress) {
+    const response = await fetch(url, {credentials: 'omit', referrerPolicy: 'no-referrer'});
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const total = Number(response.headers.get('content-length')) || 0;
+    if (!response.body || !response.body.getReader) {
+      return new Uint8Array(await response.arrayBuffer());
+    }
+    const reader = response.body.getReader();
+    const chunks = [];
+    let done = 0;
+    for (;;) {
+      const {done: finished, value} = await reader.read();
+      if (finished) break;
+      chunks.push(value);
+      done += value.length;
+      onProgress(done, total);
+    }
+    const out = new Uint8Array(done);
+    let offset = 0;
+    for (const chunk of chunks) { out.set(chunk, offset); offset += chunk.length; }
+    return out;
+  }
+
   // Chỉ dựng canvas cho các trang gần vùng nhìn và giải phóng trang ở xa để
   // iPhone không hết bộ nhớ với tài liệu dài.
   async function renderWithPdfJs(url) {
     const pdfjs = window.pdfjsLib;
     pdfjs.GlobalWorkerOptions.workerSrc = new URL('assets/js/vendor/pdfjs/pdf.worker.min.js?v=3.11.174', location.href).href;
-    status.textContent = 'Đang mở tài liệu…';
-    const doc = await pdfjs.getDocument({url, withCredentials: false}).promise;
+    step('tải tệp PDF');
+    const bytes = await downloadWithProgress(url, (done, total) => {
+      const mb = (n) => (n / 1048576).toFixed(1);
+      status.textContent = total ? 'Đang tải tài liệu… ' + mb(done) + '/' + mb(total) + ' MB' : 'Đang tải tài liệu… ' + mb(done) + ' MB';
+    });
+    step('dựng PDF (' + bytes.length + ' byte)');
+    const doc = await pdfjs.getDocument({data: bytes}).promise;
 
     const container = document.getElementById('pdf-pages');
     const original = document.getElementById('pdf-original');
@@ -101,6 +139,7 @@
   }
 
   try {
+    step('kết nối dữ liệu');
     const client = window.VPMED_PUBLIC_LIBRARY_CLIENT;
     if (!client) throw new Error('Supabase client chưa sẵn sàng. Vui lòng tải lại trang.');
     const record = await client.from('pharmacy_documents')
@@ -114,6 +153,7 @@
       return;
     }
 
+    step('tạo liên kết PDF');
     const pdf = await client.storage.from('pharmacy-pdfs')
       .createSignedUrl(record.data.storage_path, 3600);
 
@@ -135,8 +175,12 @@
         await renderWithPdfJs(pdf.data.signedUrl);
         return;
       } catch (renderError) {
-        console.warn('[VPMED PDF viewer] PDF.js lỗi, dùng liên kết trực tiếp.', renderError);
+        // Trên điện thoại, điều hướng thẳng tới Supabase thường cho trang trắng,
+        // nên giữ nguyên trang này và hiện rõ lỗi cùng nút mở bản gốc.
+        fail('tải/dựng PDF', renderError);
         document.body.classList.remove('pdf-mode');
+        status.textContent = 'Chưa dựng được PDF trong trang. Hãy chạm “Mở tệp PDF” để mở bản gốc.';
+        return;
       }
     }
 
@@ -144,6 +188,6 @@
     location.replace(pdf.data.signedUrl);
   } catch (error) {
     showError('Chưa mở được PDF. Hãy kiểm tra kết nối, trạng thái đăng nhập và thử tải lại tab này.');
-    console.error('[VPMED PDF viewer]', error);
+    fail('chuẩn bị tài liệu', error);
   }
 })();
