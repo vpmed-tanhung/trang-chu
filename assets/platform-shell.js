@@ -63,7 +63,7 @@
 
   const PHARMACY_LIBRARY = Object.freeze({
     styles: ['assets/pharmacy-library.css?v=20261215-bulletin-publication-mobile-tabs','assets/pharmacy-home.css?v=20261201-shared-header'],
-    scripts: ['assets/pharmacy-library.js?v=20261216-pdf-direct','assets/pharmacy-home.js?v=20261201-portal']
+    scripts: ['assets/pharmacy-library.js?v=20261216-pdf-mobile-viewer','assets/pharmacy-home.js?v=20261201-portal']
   });
   const FEATURE_BUNDLES = Object.freeze({
     home: PHARMACY_LIBRARY,

@@ -13,7 +13,9 @@ const worker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 assert(library.includes("link.dataset.libraryPdfFallback = 'xem-pdf.html#' + encodeURIComponent(record.id)"),
   'Mỗi tài liệu phải có liên kết dự phòng qua viewer cùng origin');
 assert(library.includes('attachPdfPath(link,record.storage_path)'),
-  'Tài liệu phải dùng signed URL chuẩn bị sẵn để mở thẳng PDF');
+  'Máy tính phải dùng signed URL chuẩn bị sẵn để mở thẳng PDF');
+assert(library.includes('PREFER_PDF_VIEWER') && /record\.storage_path && !PREFER_PDF_VIEWER/.test(library),
+  'Điện thoại/máy tính bảng phải đi qua trình xem PDF.js, không mở thẳng signed URL');
 assert(/else if \(link\.dataset\.libraryPdfFallback\) \{\s*link\.href = link\.dataset\.libraryPdfFallback;/.test(library),
   'Chưa có signed URL thì href phải rơi về viewer dự phòng');
 assert(library.includes("if (!path || link.dataset.libraryPdfFallback ||"),
@@ -36,6 +38,12 @@ assert(worker.includes(`pharmacy-library.js?v=${shellMatch[1]}`),
   `Service worker phải cache pharmacy-library.js đúng phiên bản ${shellMatch[1]} của trang chính`);
 // Điều hướng thẳng tới signed URL (không tải blob chờ đủ cả tệp) và luôn có nút
 // dự phòng mở ở tab mới.
+assert(pdf.includes('renderWithPdfJs') && pdf.includes('isTouchDevice()'),
+  'Viewer phải dựng PDF bằng PDF.js trên điện thoại (Safari iOS không hiển thị PDF tải thẳng từ Supabase)');
+assert(fs.existsSync(path.join(root, 'assets/js/vendor/pdfjs/pdf.min.js')) &&
+       fs.existsSync(path.join(root, 'assets/js/vendor/pdfjs/pdf.worker.min.js')),
+  'Thiếu PDF.js trong assets/js/vendor/pdfjs');
+assert(viewer.includes('assets/js/vendor/pdfjs/pdf.min.js'), 'xem-pdf.html phải nạp PDF.js cùng origin');
 assert(!pdf.includes('URL.createObjectURL'), 'Không dùng blob: sẽ đứng ở trạng thái đang tải với tệp lớn');
 assert(pdf.includes("directLink.target = '_blank'"), 'Nút dự phòng phải mở PDF ở tab mới');
 console.log('Mobile PDF open regression tests: OK');

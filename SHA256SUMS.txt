@@ -409,6 +409,9 @@ bbe61d0180411597bc064ad88279ecc8a6b4ccc0ffa7d97e32a7be63c3e3192b  ./assets/js/mo
 6c1150fd058d192f5ff848bd2447776dd60a0360bee21e5cb7126939543b24b8  ./assets/js/server-config.js
 04163c75318ed4c0100ae622b5cc9c208301b79c0d0ce52fe90fb43e2c3ea156  ./assets/js/title-editor.js
 0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f  ./assets/js/vendor/pdf-lib.min.js
+0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594  ./assets/js/vendor/pdfjs/LICENSE.txt
+5b5799e6f8c680663207ac5b42ee14eed2a406fa7af48f50c154f0c0b1566946  ./assets/js/vendor/pdfjs/pdf.min.js
+feabdf309770ed24bba31a5467836cdc8cf639c705af27d52b585b041bb8527b  ./assets/js/vendor/pdfjs/pdf.worker.min.js
 4acb93104f28a5cdacc7317ef1068dad7ecfd41d2826be6250050ff9bcbf4e08  ./assets/logo-vpmed.png
 2e93796e45256aa15fb10b6d981333bae24dc7cafca7c8a800e460b85c460569  ./assets/mobile-only-fix.css
 3b6cc6cd0f8c00f6c241938241a33a5c70d15a7d499af1d662d5479c6a2c774b  ./assets/navy-theme.css
@@ -431,10 +434,10 @@ d32618adab4f043b505f6cc08b45e22894497287a3d8ac4c7ac3b2b35fd8c118  ./assets/pharm
 f0d5d52bf1bada798bfd59a25c638fd1ba996ed92c57d61012c90baff451f89f  ./assets/pharmacy-home.css
 ab7b200315356a6c80fff94e83923074ec4be171e04139f784e788036e73f181  ./assets/pharmacy-home.js
 81937e1d3bd1c2c99f5c1ef88a555300345b9fa5b1c513e466095effc2046a0e  ./assets/pharmacy-library.css
-3924f3f04574ae00bd68235a523727d9f583132c19e9462da225e8f6c5a3fb3d  ./assets/pharmacy-library.js
-de2f82a2ea9680580d5fc408fdb8dc0e4ccc0d9264d5ba0ee82291449afd2770  ./assets/pharmacy-pdf.js
+102cb8b7cb2cb099c00abddf2080c220a1470d532e8480864955e47a2a2f10a9  ./assets/pharmacy-library.js
+6d07b37566bad685e6dfcb3dc0b1ec04d6bdaa231d023660cee0643cb5082226  ./assets/pharmacy-pdf.js
 2ead7c6d77b2cfed7f41e6b2cb2e09cedbed5236d2da151243eed803b36fbc85  ./assets/platform-shell.css
-69a34f1eaef3c383c381f35a7450fefee58facdf4fc47e9f003aa83c824c6854  ./assets/platform-shell.js
+86a60c0c11f1f2f86327b407678a83f8c12fe04444c27c41a8d413a52a594cb4  ./assets/platform-shell.js
 b5d2db7f2c38117d93dcaf3b46503f15e8cb64040b56e0befb0f19b811b8c1f2  ./assets/pregnancy_lactation.css
 cff80c0b6cdcbc9e826ffb92502b0e16ba52d4f6089793c69699529ada91f4ae  ./assets/pregnancy_lactation.js
 cf441ed133ed12b4f44737cc6b6856f36a61d97222b91f24f99f2ac28ec61596  ./assets/prescription-check.css
@@ -612,7 +615,7 @@ b6775473e6c5799a241d839d69595947baaa826c0cd7584d7b7c23c7a2fa8cf5  ./supabase/the
 58d343bf499573957a704b6678b1699ab44c28c61d403fa045f8fea812810c7a  ./supabase/thu_vien_tai_lieu_duoc.sql
 3c102cafc778527b83798f339204dd0465d2f5b87462a748b0cccd4029a3660a  ./supabase/toi_uu_rls.sql
 195051ed7cad01a94222267ff7ef17a8509c6aadfc156ca2da898d137873864a  ./supabase/trang_chu_va_quyen_bien_tap_khoa_duoc.sql
-d3198083162c99622cbc395260dabf2f953f98dfc9dae0dcab32f8bdf94df881  ./sw.js
+f779144cad3b6e859e2f01f480bcb215ba0c79540e9a6b0538abbb4709fa0bea  ./sw.js
 e259a192369b1cd660439d0aa4ac9f1e61bdb1a4e0fd04834c6bd1bb4612131f  ./tai-khoan.html
 75975e81a47dce783c99a408046bbd3550b0ec97003c687b982438fe80079f42  ./tests/legacy-sep2026/README.md
 8cceb8f01b3fb85894a7a79c50eb0181d68b62e9773c38d1aa564ce0ff20e40c  ./tests/legacy-sep2026/test_global_auth_access.js
@@ -648,7 +651,7 @@ ebeb574c65afe4c4c5428aec7c4d4279fcbd58475da2cdb58f26e19f186a2ae8  ./tests/test_i
 24a27567d7c0e5722f8ee73fd8301a57592ddec1e06aab921a03322ea9bdb158  ./tests/test_inpatient_order_severity.js
 af29fabd791a7e3bde1061a88f9504e15feca49519c48f7deffcb023dc0baf01  ./tests/test_inpatient_order_verified_catalog_export.js
 bd0e18a9aa482bc551d7163867936c31aee2063b43c210553287f676166efa61  ./tests/test_interaction_qd5948_only.js
-426edc6bea1f6e4e1327d67a76ef98a5c78cb9c3c0143098534d73d1d1b5ec58  ./tests/test_mobile_pdf_open.js
+8490653f87594d6e570ccd354ea8a3d7500e89064c1c0f94b80977a9a0b85142  ./tests/test_mobile_pdf_open.js
 656146ccb95366b2da453ef53af21cf49a376adb0c6c3029d185e9bee15390c5  ./tests/test_petct_batch_calculator.js
 21b311de12a043b5562a00d66533b6d785817f844bf4fb67fda560eebfa938e6  ./tests/test_petct_qc_calculator.js
 dab783018ce930a3948181c587fd57d30db4112aa24140f500155db607c7e834  ./tests/test_pharmacovigilance_bulletin_76.py
@@ -689,4 +692,4 @@ b59595ce54557a8297af04df2382aa7ee01e513bfc0f3c4ea97e2cf0c978473c  ./vpmed-histor
 dc726bab45fb3e70434fdbebb44aaad37437b94a57d17d395ad15fe6d4bf10aa  ./vpmed-interaction-compact.js
 161c0a1e4486c95c6cd161cf5686907e7d67c67502acc357fc783a9bae5909d3  ./vpmed-interaction-multidrug.js
 a71aaa2033c4ddb4e1b9ee0d3d73c6faffb31fe094ccdf9d53007ff51c4f6f1e  ./vpmed-remove-quick-two-drug.js
-6a5b32d49479f5684d3385128e41f0565902f30bb4e8e2ae3d095dfc1a9c9a58  ./xem-pdf.html
+91d16c00187b9ed8b0f78d620e506458a2c7cb3dbe1be3b0fbb73fc4bf156d59  ./xem-pdf.html

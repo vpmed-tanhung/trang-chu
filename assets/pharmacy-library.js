@@ -30,6 +30,10 @@
     ['Thuốc kháng sinh Cefoperazon 1000 mg.pdf', 'Cefoperazone_HDSD.pdf'],
     ['Thuốc xịt mũi BENITA.pdf', 'Benita - VD-23879-15.pdf']
   ]);
+  // Điện thoại/máy tính bảng: luôn mở qua trình xem trong trang (PDF.js) vì Safari
+  // iOS không hiển thị PDF tải thẳng từ Supabase, Android chỉ tải về.
+  const PREFER_PDF_VIEWER = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   let auth = null, records = [], loading = false, loadError = '', loadSequence = 0;
   let refreshing = false, recordSnapshot = '';
   let uploadBusy = false, uploadKind = 'bulletin', fileSequence = 0, previewUrl = '', editingRecord = null;
@@ -317,7 +321,7 @@
     // trang cùng origin xem-pdf.html để tạo liên kết rồi mở.
     if (record.id && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(record.id)) {
       link.dataset.libraryPdfFallback = 'xem-pdf.html#' + encodeURIComponent(record.id);
-      if (record.storage_path) attachPdfPath(link,record.storage_path);
+      if (record.storage_path && !PREFER_PDF_VIEWER) attachPdfPath(link,record.storage_path);
       else applyPdfHref(link,'');
     } else {
       applyPdfHref(link,'');
