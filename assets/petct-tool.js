@@ -1,266 +1,253 @@
-function fmt(x,d=2){return isFinite(x)?Number(x).toLocaleString('vi-VN',{maximumFractionDigits:d,minimumFractionDigits:d}):'--';}
-function setText(id,t){document.getElementById(id).innerHTML=t;}
-function alertBox(type,text){return `<div class="${type}">${text}</div>`;}
+(function () {
+  'use strict';
 
-function buildQuickTable(){
-  const weights=[40,45,50,55,60,65,70,75,80,85,90];
+  const root = document.getElementById('view-petct-dose');
+  const host = document.getElementById('petctExcel');
+  const calc = window.PetctExcelCalculator;
+  if (!root || !host || !calc || host.dataset.ready) return;
+  host.dataset.ready = '1';
 
-  const rowsMBq=weights.map(w=>{
-    const doseMBq=w*4.0;
-    const doseMci=doseMBq/37;
-    const volume=doseMBq/200;
-    return `<tr>
-      <td><b>${w} kg</b></td>
-      <td>${Math.round(doseMBq)} MBq</td>
-      <td>${doseMci.toFixed(1)} mCi</td>
-      <td>${volume.toFixed(2)} mL</td>
-    </tr>`;
-  }).join('');
-  const tbMBq=document.getElementById('quickTableMBq');
-  if(tbMBq) tbMBq.innerHTML=rowsMBq;
-
-  const rowsMci=weights.map(w=>{
-    const d010=w*0.10;
-    const d012=w*0.12;
-    const d014=w*0.14;
-    const d015=w*0.15;
-    const mbq015=d015*37;
-    return `<tr>
-      <td><b>${w} kg</b></td>
-      <td>${d010.toFixed(1)} mCi</td>
-      <td>${d012.toFixed(1)} mCi</td>
-      <td>${d014.toFixed(1)} mCi</td>
-      <td>${d015.toFixed(1)} mCi</td>
-      <td>${Math.round(mbq015)} MBq</td>
-    </tr>`;
-  }).join('');
-  const tbMci=document.getElementById('quickTableMci');
-  if(tbMci) tbMci.innerHTML=rowsMci;
-}
-
-function addBatchRows(n=5){
-  const body=document.getElementById('batchTableBody'); if(!body) return;
-  const maxPatients=window.PetctBatchCalculator?.MAX_PATIENTS||12;
-  const available=Math.max(0,maxPatients-body.children.length);
-  const requested=Math.max(0,Math.floor(Number(n)||0));
-  const rowsToAdd=Math.min(requested,available);
-  if(rowsToAdd===0){
-    setText('batchAlerts',alertBox('warn',`Danh sách đã đủ ${maxPatients} ca, không thể thêm tiếp.`));
-    return;
-  }
-  const start=body.children.length+1;
-  let out='';
-  for(let i=0;i<rowsToAdd;i++){
-    const idx=start+i;
-    out+=`<tr class="batch-row">
-      <td class="batchAllocated">--</td>
-      <td><input class="batchWeight" type="number" step="0.1" min="0" placeholder="0,0"></td>
-      <td class="batchDiabetesCell"><label class="batch-check"><input class="batchDiabetes" type="checkbox" aria-label="Bệnh nhân tiểu đường, cộng 1 mCi"><span>Có</span></label></td>
-      <td><input class="batchGlucose" type="number" step="0.1" min="0" placeholder="0,0" aria-label="Đường huyết mmol/L"></td>
-      <td class="batchTarget">--</td>
-      <td><input class="batchInjTime" type="text" inputmode="numeric" placeholder="HH:mm"></td>
-      <td class="batchScan">--</td>
-      <td class="batchStockBefore">--</td>
-      <td class="batchStockAfter">--</td>
-      <td><button type="button" class="batchRemove" onclick="removeBatchRow(this)" aria-label="Xóa ca ${idx}">×</button></td>
-    </tr>`;
-  }
-  body.insertAdjacentHTML('beforeend',out);
-  Array.from(body.children).slice(start-1).forEach(tr=>{
-    tr.querySelectorAll('input,select').forEach(x=>x.addEventListener('input',calcBatchDose));
-    const timeInput=tr.querySelector('.batchInjTime');
-    if(timeInput) timeInput.addEventListener('blur',()=>{normalizePetctTimeInput(timeInput); calcBatchDose();});
-  });
-  calcBatchDose();
-  if(requested>available) setText('batchAlerts',alertBox('warn',`Chỉ thêm đến giới hạn ${maxPatients} ca.`));
-}
-function removeBatchRow(button){
-  const row=button?.closest('tr.batch-row');
-  if(row) row.remove();
-  calcBatchDose();
-}
-function clearBatchRows(){
-  const body=document.getElementById('batchTableBody'); if(!body) return;
-  body.innerHTML='';
-  calcBatchDose();
-}
-
-function normalizePetctTimeInput(el){
-  if(!el) return;
-  let v=String(el.value||'').trim();
-  if(!v) return;
-  v=v.replace(/[^\d:]/g,'');
-  if(/^\d{3,4}$/.test(v)){
-    v=v.padStart(4,'0');
-    v=v.slice(0,2)+':'+v.slice(2);
-  }
-  const m=v.match(/^(\d{1,2}):(\d{1,2})$/);
-  if(m){
-    let h=Math.min(23,Math.max(0,parseInt(m[1],10)));
-    let mn=Math.min(59,Math.max(0,parseInt(m[2],10)));
-    el.value=String(h).padStart(2,'0')+':'+String(mn).padStart(2,'0');
-  }
-}
-
-function calcBatchDose(){
-  const body=document.getElementById('batchTableBody'); if(!body) return;
-  const calculator=window.PetctBatchCalculator;
-  const status=document.getElementById('batchSufficiency');
-  const rows=Array.from(body.querySelectorAll('tr.batch-row'));
-  const globalFactor=parseFloat(document.getElementById('batchFactor')?.value);
-  const unit=document.getElementById('batchUnit')?.value||'mCiKg';
-  const orderedActivity=parseFloat(document.getElementById('batchOrderedActivity')?.value);
-  const hospitalMin=calculator?.parseTime(document.getElementById('batchHospitalReceive')?.value||'');
-  const uptake=parseFloat(document.getElementById('batchUptake')?.value);
-  const half=parseFloat(document.getElementById('batchHalf')?.value);
-  const data=[];
-  const alerts=[];
-  let previousScanMinute=NaN;
-
-  const updateStatus=(state,title,detail='')=>{
-    if(!status) return;
-    status.className=`batch-status${state?` is-${state}`:''}`;
-    status.innerHTML=`<b>${title}</b>${detail?`<span>${detail}</span>`:''}`;
+  const fmt = (x, d = 2) => Number.isFinite(x) ? x.toLocaleString('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d }) : '--';
+  const time = calc.formatTime;
+  const COLUMNS = {
+    vial: {
+      inputs: [['code', 'Mã BN', 'text'], ['weight', 'Cân nặng (kg)', 'number'], ['glucose', 'Đường huyết (mmol/L)', 'number'], ['drawTime', 'Giờ rút', 'time'], ['actualInjectTime', 'Giờ tiêm thực tế', 'time']],
+      outputs: [
+        ['THỂ TÍCH RÚT (ml)', r => '<b>' + fmt(r.drawVolume) + '</b>'],
+        ['Liều chỉ định (mCi)', r => fmt(r.dose)],
+        ['Liều bơm tiêm (mCi)', r => fmt(r.syringe)],
+        ['Giờ tiêm', r => time(r.injectTime)],
+        ['Vào chụp', r => time(r.scanStart)],
+        ['Chụp xong', r => time(r.scanEnd)],
+        ['Lọ lúc rút (mCi)', r => fmt(r.atDraw)],
+        ['Lọ trước rút (ml)', r => fmt(r.volumeBefore)],
+        ['Nồng độ (mCi/ml)', r => fmt(r.concentration)],
+        ['Thể tích tính toán (ml)', r => fmt(r.exactVolume, 3)],
+        ['Còn lại (mCi)', r => fmt(r.left)],
+        ['Quy về giờ nhận (mCi)', r => fmt(r.atReceive)]
+      ]
+    }
   };
 
-  if(!calculator){
-    updateStatus('error','Không thể khởi tạo công cụ','Vui lòng tải lại trang.');
-    setText('batchAlerts',alertBox('err','Không tải được bộ tính kế hoạch PET/CT. Vui lòng tải lại trang.'));
-    return;
+  // Ô giờ dùng kiểu chữ để luôn hiển thị 24h, không phụ thuộc ngôn ngữ trình duyệt.
+  const typeAttr = type => type === 'time' ? ' type="text" data-time inputmode="numeric" maxlength="5" placeholder="HH:mm"' : ' type="' + type + '"';
+
+  const input = (key, label, type, value, extra) => [label,
+    '<input data-field="' + key + '" aria-label="' + label + '"' + typeAttr(type) +
+    (type === 'number' ? ' step="any" min="0" inputmode="decimal"' : '') +
+    (value ? ' value="' + value + '"' : '') + (extra || '') + '>', 'in'];
+  const out = (key, label, tone) => [label, '<output data-show="' + key + '">--</output>', tone || 'calc'];
+
+  const BLOCKS = [
+    ['I. THÔNG SỐ KỸ THUẬT', [
+      input('doseFactor', 'Định mức liều (mCi/kg)', 'number', '0.15'),
+      input('halfLife', 'Chu kỳ bán rã F-18 (phút)', 'number', '109.77'),
+      out('lambda', 'Hằng số phân rã λ (phút⁻¹)'),
+      input('uptake', 'Chờ sau tiêm → chụp (phút)', 'number', '40'),
+      input('scanMinutes', 'Thời gian chụp mỗi BN (phút)', 'number', '20'),
+      input('transferMinutes', 'Thời gian chuyển BN (phút)', 'number', '10'),
+      input('firstInjectionTime', 'Giờ tiêm BN đầu tiên', 'time'),
+      input('safetyMargin', 'Lượng dư an toàn (mCi)', 'number', '5'),
+      input('safetyAt', 'Lượng dư tính tại', 'text', 'Sau BN cuối')
+    ]],
+    ['II. THÔNG SỐ LỌ THUỐC & PHA LOÃNG', [
+      input('receiveTime', 'Giờ nhận theo lịch đặt', 'time'),
+      input('measureTime', 'Giờ đo lọ thực tế', 'time'),
+      input('measuredActivity', 'Hoạt độ đo thực tế (mCi)', 'number'),
+      input('stockVolume', 'Thể tích gốc trong lọ (ml)', 'number'),
+      input('diluentVolume', 'Thể tích NaCl 0,9% pha thêm (ml)', 'number'),
+      out('volume', 'Tổng thể tích sau pha loãng (ml)', 'key'),
+      input('minDraw', 'Cảnh báo nếu rút dưới (ml)', 'number', '0.1'),
+      input('step', 'Bước làm tròn thể tích rút (ml)', 'number', '0.05'),
+      out('refTime', 'Mốc giờ dùng để tính'),
+      out('activity', 'Hoạt độ dùng để tính (mCi)')
+    ]],
+    ['III. DỰ TRÙ VÀ TỔNG HỢP', [
+      input('orderedActivity', 'LIỀU CẦN ĐẶT tại giờ nhận (mCi)', 'number'),
+      out('orderedMbq', 'Liều cần đặt quy đổi (MBq)'),
+      out('count', 'Số bệnh nhân (có cân nặng)'),
+      out('weight', 'Tổng cân nặng (kg)'),
+      out('totalDose', 'Tổng liều chỉ định (mCi)'),
+      out('totalSyringe', 'Tổng hoạt độ đã chia (mCi)'),
+      out('left', 'Còn lại trong lọ sau BN cuối (mCi)'),
+      out('leftVolume', 'Thể tích còn lại sau pha loãng (ml)'),
+      out('warnings', 'Số dòng có cảnh báo'),
+      out('state', 'Trạng thái số liệu')
+    ]]
+  ];
+
+  const GUIDE = [
+    ['25 – 40 mCi', '1,2 – 1,7 ml', '2,0 – 2,5 ml', '12,5 – 16 mCi/ml', '0,60 – 0,80 ml'],
+    ['45 – 60 mCi', '2,2 – 3,2 ml', '3,0 – 4,0 ml', '15,0 mCi/ml', '0,65 ml'],
+    ['65 – 80 mCi', '3,2 – 4,2 ml', '4,0 – 5,0 ml', '16,0 mCi/ml', '0,60 – 0,65 ml'],
+    ['85 – 100 mCi', '4,2 – 5,2 ml', '5,0 – 6,0 ml', '16,7 – 17 mCi/ml', '0,60 ml'],
+    ['> 100 mCi', '5,2 – 6,2 ml', '6,0 – 7,0 ml', '17 – 20 mCi/ml', '0,50 – 0,60 ml']
+  ];
+
+  const row = ([label, control, tone]) => '<tr><th scope="row">' + label + '</th><td class="petct-xl-' + tone + '">' + control + '</td></tr>';
+  const block = (title, rows) => '<section class="petct-xl-block"><h3>' + title + '</h3><table><tbody>' + rows.map(row).join('') + '</tbody></table></section>';
+
+  const guideHtml = '<section class="petct-xl-block"><h3>IV. GỢI Ý PHA LOÃNG CHUẨN (Mục tiêu 10–20 mCi/ml)</h3>' +
+    '<div class="petct-xl-scroll"><table class="petct-xl-guide"><thead><tr><th>Hoạt độ lọ (mCi)</th><th>NaCl pha thêm (ml)</th><th>Tổng V sau pha (ml)</th><th>Nồng độ sau pha</th><th>V rút / liều ~10mCi</th></tr></thead><tbody>' +
+    GUIDE.map(r => '<tr>' + r.map(v => '<td>' + v + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' +
+    '<h3>TỰ ĐỘNG TÍNH CHO LỌ THUỐC HIỆN TẠI (Mục tiêu ~15 mCi/ml)</h3><table><tbody>' +
+    [out('stockConcentration', 'Nồng độ trước pha (mCi/ml):<br><span data-show="labelActivity1">--</span> mCi ÷ <span data-show="labelStock">--</span> ml'),
+      out('suggestedDiluent', 'Gợi ý NaCl 0,9% pha thêm (ml)', 'draw'),
+      out('concentration', 'Nồng độ sau pha (mCi/ml):<br><span data-show="labelActivity2">--</span> mCi ÷ <span data-show="labelTotal">--</span> ml', 'key')].map(row).join('') +
+    '</tbody></table></section>';
+
+  function panelHtml(key) {
+    const c = COLUMNS[key];
+    return '<div data-panel="' + key + '">' +
+      '<div class="petct-xl-head">' +
+      '<label>Ngày thực hiện<input type="date" data-head="date"></label><label>Số lô FDG<input type="text" data-head="lot" maxlength="60"></label><label>Hạn dùng (ngày, giờ)<input type="text" maxlength="16" placeholder="dd/mm/yyyy HH:mm"></label></div>' +
+      '<p class="petct-xl-legend"><span class="petct-xl-in">Nhập tay</span><span class="petct-xl-draw">Thể tích cần rút</span><span class="petct-xl-key">Liều đặt / sau pha loãng</span><span class="petct-xl-calc">Tự tính</span></p>' +
+      '<div class="petct-xl-blocks">' + BLOCKS.map(b => block(b[0], b[1])).join('') + guideHtml + '</div>' +
+      '<div class="actions"><button type="button" class="btn2" data-add="1">Thêm ca</button><button type="button" class="btn2" data-add="5">Thêm 5 ca</button><button type="button" class="btn2 btn2-muted" data-clear>Xóa tất cả ca</button></div>' +
+      '<div class="petct-xl-status" role="status"></div>' +
+      '<div class="petct-xl-scroll"><table class="petct-xl-table"><thead><tr><th>STT</th>' +
+      c.inputs.map(col => '<th>' + col[1] + '</th>').concat(c.outputs.map(col => '<th>' + col[0] + '</th>')).join('') +
+      '<th>Cảnh báo</th><th></th></tr></thead><tbody></tbody></table></div></div>';
   }
 
-  setText('batchReceiveTimeDisplay',isFinite(hospitalMin)?calculator.formatTime(hospitalMin):'--');
-  setText('batchReceiveActivityStart','--');
-  setText('batchReceiveActivityRemain','--');
+  host.innerHTML = panelHtml('vial');
 
-  rows.forEach((tr,idx)=>{
-    const w=parseFloat(tr.querySelector('.batchWeight')?.value);
-    const diabetes=Boolean(tr.querySelector('.batchDiabetes')?.checked);
-    const injectionMinute=calculator.parseTime(tr.querySelector('.batchInjTime')?.value||'');
-    const earliestScan=isFinite(injectionMinute)&&isFinite(uptake)?injectionMinute+uptake:NaN;
-    const scan=isFinite(earliestScan)&&isFinite(previousScanMinute)?Math.max(earliestScan,previousScanMinute+15):earliestScan;
-    if(isFinite(scan)) previousScanMinute=scan;
-
-    ['batchAllocated','batchScan','batchTarget','batchStockBefore','batchStockAfter'].forEach(cls=>{
-      const el=tr.querySelector('.'+cls); if(el) el.textContent='--';
-    });
-    tr.querySelector('.batchAllocated')?.classList.remove('is-negative');
-    tr.querySelector('.batchStockBefore')?.classList.remove('is-negative');
-    tr.querySelector('.batchStockAfter')?.classList.remove('is-negative');
-    tr.querySelector('.batchScan').textContent=calculator.formatTime(scan);
-
-    if(isFinite(w)&&w>0&&isFinite(globalFactor)&&globalFactor>0){
-      const doseAtInjection=calculator.calculateTargetDose({weight:w,factor:globalFactor,unit,diabetes});
-      data.push({tr,idx,w,doseAtInjection,injectionMinute,diabetes});
-      tr.querySelector('.batchTarget').innerHTML=diabetes
-        ? `${fmt(doseAtInjection,2)}<span class="batch-dose-adjustment">Đã cộng 1 mCi</span>`
-        : fmt(doseAtInjection,2);
+  function addRows(target, key, count) {
+    const body = target.querySelector('.petct-xl-table tbody');
+    const c = COLUMNS[key];
+    for (let i = 0; i < count && body.children.length < calc.MAX_PATIENTS; i++) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td class="petct-xl-index"></td>' +
+        c.inputs.map(([field, label, type]) => '<td><input data-row="' + field + '"' + typeAttr(type) + ' aria-label="' + label + '"' + (type === 'number' ? ' step="any" min="0" inputmode="decimal"' : '') + '></td>').join('') +
+        c.outputs.map(() => '<td data-out></td>').join('') +
+        '<td data-warning></td><td><button type="button" class="btn2 btn2-muted" data-remove aria-label="Xóa ca">×</button></td>';
+      body.appendChild(tr);
     }
+    Array.from(body.children).forEach((tr, i) => { tr.querySelector('.petct-xl-index').textContent = i + 1; });
+  }
+
+  function readValue(input) {
+    if (input.hasAttribute('data-time')) return calc.parseTime(input.value);
+    if (input.type === 'number') return input.value === '' ? NaN : Number(input.value);
+    return input.value;
+  }
+
+  function showSummary(target, options, rows) {
+    const show = (key, value) => { target.querySelector('[data-show="' + key + '"]').textContent = value; };
+    target.querySelectorAll('[data-show]').forEach(el => { el.textContent = '--'; });
+    if (options.halfLife > 0) show('lambda', fmt(Math.LN2 / options.halfLife, 8));
+    const volume = (options.stockVolume || 0) + (options.diluentVolume || 0);
+    if (options.stockVolume > 0) show('volume', fmt(volume));
+    show('refTime', time(Number.isFinite(options.measuredActivity) ? options.measureTime : options.receiveTime));
+    const activity = Number.isFinite(options.measuredActivity) ? options.measuredActivity : options.orderedActivity;
+    show('activity', fmt(activity));
+    show('orderedMbq', fmt(options.orderedActivity * 37, 1));
+    show('count', String(rows.length));
+    show('weight', fmt(options.patients.reduce((sum, p) => sum + p.weight, 0), 1));
+    show('state', Number.isFinite(options.measuredActivity) ? 'THỰC TẾ' : 'DỰ KIẾN');
+    if (options.stockVolume > 0 && activity > 0) {
+      show('stockConcentration', fmt(activity / options.stockVolume));
+      show('suggestedDiluent', fmt(Math.max(0, Math.round((activity / 15 - options.stockVolume) * 10) / 10), 1));
+      show('concentration', fmt(activity / volume));
+      show('labelActivity1', fmt(activity));
+      show('labelActivity2', fmt(activity));
+      show('labelStock', fmt(options.stockVolume));
+      show('labelTotal', fmt(volume));
+    }
+    return show;
+  }
+
+  let snapshot = null;
+  host.petctSnapshot = () => snapshot;
+
+  function update() {
+    snapshot = null;
+    const key = 'vial';
+    const target = host.querySelector('[data-panel="vial"]');
+    const status = target.querySelector('.petct-xl-status');
+    const options = {};
+    target.querySelectorAll('[data-field]').forEach(el => { options[el.dataset.field] = readValue(el); });
+
+    // Chỉ tính các dòng đã nhập liều hoặc cân nặng.
+    const required = 'weight';
+    const rows = Array.from(target.querySelectorAll('.petct-xl-table tbody tr'));
+    rows.forEach(tr => {
+      tr.querySelectorAll('[data-out]').forEach(td => { td.textContent = '--'; });
+      tr.querySelector('[data-warning]').textContent = '';
+      tr.classList.remove('petct-xl-bad');
+    });
+    const used = rows.filter(tr => tr.querySelector('[data-row="' + required + '"]').value !== '');
+    options.patients = used.map(tr => {
+      const p = {};
+      tr.querySelectorAll('[data-row]').forEach(el => { p[el.dataset.row] = readValue(el); });
+      return p;
+    });
+
+    const show = showSummary(target, options, used);
+    const wrong = Array.from(target.querySelectorAll('[data-time]')).filter(el => el.value.trim() !== '' && Number.isNaN(calc.parseTime(el.value)));
+    target.querySelectorAll('[data-time]').forEach(el => el.setAttribute('aria-invalid', wrong.includes(el) ? 'true' : 'false'));
+    if (wrong.length) {
+      status.textContent = 'Giờ không hợp lệ, nhập theo dạng 24h, ví dụ 13:30.';
+      status.className = 'petct-xl-status warn';
+      return;
+    }
+    let plan;
+    try {
+      plan = calc.planByVial(options);
+    } catch (error) {
+      status.textContent = error.message;
+      status.className = 'petct-xl-status warn';
+      return;
+    }
+
+    plan.rows.forEach((row, i) => {
+      const tr = used[i];
+      tr.querySelectorAll('[data-out]').forEach((td, j) => { td.innerHTML = COLUMNS[key].outputs[j][1](row); });
+      tr.querySelector('[data-warning]').textContent = row.warning;
+      tr.classList.toggle('petct-xl-bad', row.warning !== 'OK');
+    });
+    snapshot = {
+      date: target.querySelector('[data-head="date"]').value,
+      lot: target.querySelector('[data-head="lot"]').value,
+      rows: plan.rows.map((row, i) => Object.assign({}, options.patients[i], row))
+    };
+    const bad = plan.rows.filter(row => row.warning !== 'OK').length;
+    status.textContent = bad ? bad + ' ca có cảnh báo, kiểm tra trước khi rút thuốc.' : '';
+    status.className = 'petct-xl-status ' + (bad ? 'warn' : 'ok');
+    show('totalDose', fmt(plan.totalDose));
+    show('totalSyringe', fmt(plan.totalSyringe));
+    show('left', fmt(plan.rows.length ? plan.remainingActivity : 0));
+    show('leftVolume', fmt(plan.remainingVolume));
+    show('warnings', String(bad));
+  }
+
+  // 1330 hoặc 13h30 → 13:30 khi rời ô.
+  host.addEventListener('change', event => {
+    const el = event.target;
+    if (!el.hasAttribute('data-time')) return;
+    const match = el.value.trim().match(/^(\d{1,2})[:h.]?(\d{2})$/);
+    if (match) el.value = match[1].padStart(2, '0') + ':' + match[2];
+  });
+  host.addEventListener('input', update);
+  host.addEventListener('change', update);
+  host.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const target = host.querySelector('[data-panel="vial"]');
+    if (button.dataset.add) {
+      addRows(target, 'vial', Number(button.dataset.add));
+    } else if (button.hasAttribute('data-clear')) {
+      target.querySelector('.petct-xl-table tbody').innerHTML = '';
+      addRows(target, 'vial', 5);
+    } else if (button.hasAttribute('data-remove')) {
+      button.closest('tr').remove();
+      addRows(target, 'vial', 0);
+    }
+    update();
   });
 
-  const totalTarget=data.reduce((sum,d)=>sum+d.doseAtInjection,0);
-  setText('batchCount',String(data.length));
-  setText('batchTotalTarget',data.length?fmt(totalTarget,2):'--');
-  setText('batchAverageSurplus','--');
-  setText('batchAllocatedTotal','--');
-
-  if(data.length&&isFinite(orderedActivity)&&orderedActivity>0){
-    const allocationPreview=calculator.excelStyleAllocation(data.map(d=>d.doseAtInjection),orderedActivity,0.1);
-    setText('batchAverageSurplus',fmt(allocationPreview.averageSurplus,2));
-    setText('batchAllocatedTotal',fmt(allocationPreview.allocations.reduce((sum,value)=>sum+value,0),2));
-    allocationPreview.allocations.forEach((value,index)=>{
-      const cell=data[index].tr.querySelector('.batchAllocated');
-      if(cell){
-        cell.textContent=fmt(value,2);
-        cell.classList.toggle('is-negative',value<0);
-      }
-    });
-  }
-
-  if(data.length===0){
-    const hasWeight=rows.some(tr=>parseFloat(tr.querySelector('.batchWeight')?.value)>0);
-    if(hasWeight&&(!isFinite(globalFactor)||globalFactor<=0)){
-      updateStatus('error','Thiếu hệ số liều','Nhập hệ số liều mặc định lớn hơn 0.');
-      setText('batchAlerts',alertBox('err','Hệ số liều mặc định phải lớn hơn 0.'));
-    }else{
-      updateStatus('','Chưa đủ dữ liệu','Nhập cân nặng và giờ tiêm để lập kế hoạch.');
-      setText('batchAlerts','');
-    }
-    return;
-  }
-
-  let plan=null;
-  const missingTime=data.find(d=>!isFinite(d.injectionMinute));
-  if(!isFinite(orderedActivity)||orderedActivity<=0){
-    alerts.push(alertBox('err','Nhập tổng hoạt độ tại thời điểm nhận ở bệnh viện.'));
-  }else if(!isFinite(hospitalMin)){
-    alerts.push(alertBox('err','Nhập giờ nhận tại viện theo định dạng HH:mm.'));
-  }else if(!isFinite(half)||half<=0){
-    alerts.push(alertBox('err','Chu kỳ bán rã phải lớn hơn 0.'));
-  }else if(missingTime){
-    alerts.push(alertBox('err',`Nhập giờ tiêm cho ca ${missingTime.idx+1}.`));
-  }else{
-    try{
-      plan=calculator.computePlan({
-        orderedActivity,
-        hospitalReceiveMinute:hospitalMin,
-        halfLife:half,
-        roundingStep:0.1,
-        patients:data.map(d=>({targetDose:d.doseAtInjection,injectionMinute:d.injectionMinute}))
-      });
-    }catch(error){
-      const code=String(error?.message||'');
-      const position=parseInt(code.split(':')[1],10);
-      if(code.startsWith('INJECTION_BEFORE_RECEIPT')) alerts.push(alertBox('err',`Giờ tiêm ca ${position+1} sớm hơn giờ nhận tại viện.`));
-      else if(code.startsWith('NON_CHRONOLOGICAL')) alerts.push(alertBox('err',`Giờ tiêm ca ${position+1} phải sau hoặc bằng ca trước.`));
-      else alerts.push(alertBox('err','Không thể tính kế hoạch. Vui lòng kiểm tra các dữ liệu đã nhập.'));
-    }
-  }
-
-  if(plan){
-    plan.rows.forEach((result,index)=>{
-      const d=data[index];
-      const allocated=d.tr.querySelector('.batchAllocated');
-      if(allocated){
-        allocated.textContent=fmt(result.allocatedAtHospital,2);
-        allocated.classList.toggle('is-negative',result.allocatedAtHospital<0);
-      }
-      const before=d.tr.querySelector('.batchStockBefore');
-      const after=d.tr.querySelector('.batchStockAfter');
-      if(before){
-        before.textContent=fmt(result.requiredBeforeInjection,2);
-        before.classList.toggle('is-negative',result.requiredBeforeInjection<0);
-      }
-      if(after){
-        after.textContent=fmt(result.requiredAfterInjection,2);
-        after.classList.toggle('is-negative',result.requiredAfterInjection<0);
-      }
-    });
-
-    setText('batchAverageSurplus',fmt(plan.averageSurplus,2));
-    setText('batchAllocatedTotal',fmt(plan.allocationsSum,2));
-    setText('batchReceiveActivityStart',fmt(plan.totalMinimumAtHospital,2));
-    setText('batchReceiveActivityRemain',fmt(plan.totalMinimumAtHospital,2));
-    if(plan.totalSufficient){
-      updateStatus('ok','Đủ hoạt độ',`Dư ${fmt(plan.marginAtHospital,2)} mCi tại thời điểm nhận.`);
-    }else{
-      updateStatus('error','Thiếu hoạt độ',`Cần bổ sung tối thiểu ${fmt(Math.abs(plan.marginAtHospital),2)} mCi tại thời điểm nhận.`);
-    }
-    window.VPMED_PLATFORM?.calculationComplete({feature:'petct-dose',mode:'batch',patients:data.length,totalTarget});
-  }else{
-    updateStatus('','Chưa thể tính','Hoàn tất các trường bắt buộc để kiểm tra nguồn thuốc.');
-  }
-  setText('batchAlerts',alerts.join(''));
-}
-
-buildQuickTable();
-['batchOrderedActivity','batchHospitalReceive','batchFactor','batchUnit','batchUptake','batchHalf'].forEach(id=>{
-  document.getElementById(id)?.addEventListener('input',calcBatchDose);
-});
-
-document.getElementById('batchHospitalReceive')?.addEventListener('blur',event=>{
-  normalizePetctTimeInput(event.currentTarget);
-  calcBatchDose();
-});
-
-calcBatchDose();
+  addRows(host.querySelector('[data-panel="vial"]'), 'vial', 5);
+  const now = new Date();
+  host.querySelector('[data-head="date"]').value = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  update();
+})();

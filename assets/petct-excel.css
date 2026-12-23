@@ -1,0 +1,44 @@
+#petctExcel .petct-xl-status{margin:12px 0;font-weight:700}
+#petctExcel .petct-xl-status.ok{color:#047857}
+#petctExcel .petct-xl-status.warn{color:#b45309}
+#petctHistory .petct-xl-status{margin:10px 0;font-weight:700}
+#petctHistory .petct-xl-status.ok{color:#047857}
+#petctHistory .petct-xl-status.warn{color:#b45309}
+#petctHistory .petct-xl-head{display:flex;flex-wrap:wrap;gap:12px}
+#petctHistory .petct-xl-head input{display:block}
+#petctHistory .petct-xl-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+#petctHistory .petct-xl-summary div{border:1px solid #cbd5e1;border-radius:10px;padding:8px}
+#petctHistory .petct-xl-summary dt{font-size:12px}
+#petctHistory .petct-xl-summary dd{margin:2px 0 0;font-weight:700}
+#petctHistory .petct-xl-scroll{overflow-x:auto;margin-bottom:12px}
+#petctHistory table{border-collapse:collapse;min-width:100%}
+#petctHistory th,#petctHistory td{border:1px solid #cbd5e1;padding:4px 6px;text-align:center;white-space:nowrap;font-size:13px}
+#petctExcel .petct-xl-scroll{overflow-x:auto}
+#petctExcel .petct-xl-table{border-collapse:collapse;width:max-content;min-width:100%}
+#petctExcel .petct-xl-table th,#petctExcel .petct-xl-table td{border:1px solid rgba(100,116,139,.35);padding:4px 6px;text-align:center;white-space:nowrap;font-size:13px}
+#petctExcel .petct-xl-table input{width:92px;min-width:0;margin:0}
+#petctExcel .petct-xl-table input[type="text"]{width:130px}
+#petctExcel .petct-xl-table input[data-time]{width:70px;text-align:center}
+#petctExcel [aria-invalid="true"]{outline:2px solid #dc2626}
+#petctExcel .petct-xl-table tr.petct-xl-bad td{background:rgba(245,158,11,.18)}
+#petctExcel{color:#0f172a}
+#petctExcel .petct-xl-head{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:8px}
+#petctExcel .petct-xl-head label{font-size:13px;font-weight:700}
+#petctExcel .petct-xl-head input{display:block;background:#fff2cc;color:#0f172a;border:1px solid #d6c38a;padding:5px}
+#petctExcel .petct-xl-legend{display:flex;flex-wrap:wrap;gap:6px;font-size:12px}
+#petctExcel .petct-xl-legend span{padding:2px 8px;border:1px solid #cbd5e1}
+#petctExcel .petct-xl-blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:12px;align-items:start}
+#petctExcel .petct-xl-block{min-width:0;background:#fff}
+#petctExcel .petct-xl-block h3{margin:0;padding:6px 8px;background:#d9e1f2;color:#1f3864;font-size:13px}
+#petctExcel .petct-xl-block table{width:100%;border-collapse:collapse;font-size:12.5px}
+#petctExcel .petct-xl-block th,#petctExcel .petct-xl-block td{border:1px solid #cbd5e1;padding:3px 6px}
+#petctExcel .petct-xl-block tbody th{text-align:left;font-weight:500;background:#fff;color:#0f172a}
+#petctExcel .petct-xl-block tbody th + td{width:120px;text-align:center;font-weight:700}
+#petctExcel .petct-xl-block td input{width:100%;min-width:0;margin:0;padding:2px;border:0;background:transparent;text-align:center;font-weight:700;color:inherit}
+#petctExcel .petct-xl-guide thead th{background:#0070c0;color:#fff}
+#petctExcel .petct-xl-guide td{text-align:center;white-space:nowrap}
+#petctExcel .petct-xl-in{background:#fff2cc}
+#petctExcel .petct-xl-draw{background:#e2efda}
+#petctExcel .petct-xl-key{background:#fce4d6}
+#petctExcel .petct-xl-calc{background:#f2f2f2}
+#petctExcel .petct-xl-table{background:#fff}

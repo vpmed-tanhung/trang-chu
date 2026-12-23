@@ -2,7 +2,7 @@
 <html lang="vi" class="vpmed-auth-checking">
 <head>
   <meta charset="utf-8">
-  <meta name="vpmed-build-version" content="2026.12.15.1">
+  <meta name="vpmed-build-version" content="2026.12.23.1">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#075f9f">
   <meta name="application-name" content="VPMED Dược lâm sàng">
@@ -603,59 +603,20 @@
       <div>
         <span class="kicker">Công cụ y học hạt nhân</span>
         <h1>Tính liều PET/CT – Y học hạt nhân</h1>
-        <p>Lập kế hoạch hoạt độ cho tối đa 12 ca theo giờ tiêm thực tế và kiểm tra nguồn thuốc tại thời điểm nhận ở bệnh viện.</p>
+        <p>Dự trù và chia liều tối đa 20 ca, có tính phân rã, pha loãng và làm tròn thể tích rút.</p>
       </div>
     </div>
     <div class="petct-inline">
 <main class="wrap">
 <section class="card">
-<h2>Kế hoạch hoạt độ nhiều ca</h2>
-<p class="help">Nhập tổng hoạt độ nhận tại viện, cân nặng, đường huyết và giờ tiêm của từng ca. Các cột kết quả được tính tự động.</p>
-<div class="grid3">
-  <div><label>Xạ đặt (mCi)</label><input id="batchOrderedActivity" type="number" step="0.1" min="0" placeholder="Ví dụ: 60"></div>
-  <div><label>Giờ nhận tại viện</label><input id="batchHospitalReceive" type="text" inputmode="numeric" placeholder="HH:mm"></div>
-  <div><label>Hệ số liều mặc định</label><input id="batchFactor" type="number" step="0.001" value="0.15"></div>
-</div>
-<div class="grid3">
-  <div><label>Đơn vị hệ số</label><select id="batchUnit"><option value="mCiKg" selected>mCi/kg</option><option value="MBqKg">MBq/kg</option></select></div>
-  <div><label>Thời gian từ tiêm đến chụp</label><input id="batchUptake" type="number" step="1" min="0" value="45"><span class="field-unit">phút</span></div>
-  <div><label>Chu kỳ bán rã F-18 (phút)</label><input id="batchHalf" type="number" step="0.1" value="110"></div>
-</div>
-
-<div class="actions">
-  <button class="btn" onclick="calcBatchDose()">Cập nhật kế hoạch</button>
-  <button class="btn2" onclick="addBatchRows(1)">Thêm ca</button>
-  <button class="btn2" onclick="addBatchRows(5)">Thêm 5 ca</button>
-  <button class="btn2 btn2-muted" onclick="clearBatchRows()">Xóa toàn bộ</button>
-</div>
-
-<div id="batchAlerts"></div>
-<div class="batch-status" id="batchSufficiency" role="status">Chưa đủ dữ liệu</div>
-<div class="batch-table-panel">
-  <div class="batch-auto-summary" aria-label="Các chỉ số tự động">
-    <div><span>Liều TB</span><strong id="batchAverageSurplus">--</strong><small>mCi/ca</small></div>
-    <div><span>Số BN</span><strong id="batchCount">0</strong><small>Tối đa 12</small></div>
-    <div><span>Tổng cần</span><strong id="batchTotalTarget">--</strong><small>mCi</small></div>
-  </div>
-  <div class="table-wrap batch-table-wrap">
-    <table>
-      <thead><tr><th>Liều nhập<br><span>mCi</span></th><th>Cân nặng<br><span>kg</span></th><th>Tiểu đường<br><span>+1 mCi</span></th><th>Đường huyết<br><span>mmol/L</span></th><th>Liều dùng<br><span>mCi</span></th><th>Dự kiến tiêm</th><th>Dự kiến chụp</th><th>Liều cần<br><span>mCi</span></th><th>Còn<br><span>mCi</span></th><th></th></tr></thead>
-      <tbody class="batch-receive-body"><tr class="batch-receive-row"><td><span>Mốc nhận</span></td><td>--</td><td>--</td><td>--</td><td>--</td><td id="batchReceiveTimeDisplay">--</td><td>--</td><td id="batchReceiveActivityStart">--</td><td id="batchReceiveActivityRemain">--</td><td></td></tr></tbody>
-      <tbody id="batchTableBody"></tbody>
-      <tfoot><tr><td><span>Tổng liều nhập</span><strong id="batchAllocatedTotal">--</strong></td><td colspan="9"></td></tr></tfoot>
-    </table>
-  </div>
-</div>
-<details class="batch-formula-details">
-  <summary>Công thức sử dụng</summary>
-  <div>
-    <p><b>Liều dùng</b> = Cân nặng × Hệ số liều; cộng 1 mCi khi đánh dấu bệnh nhân tiểu đường.</p>
-    <p><b>Liều TB</b> = (Tổng hoạt độ nhận − Tổng liều dùng) / Số bệnh nhân.</p>
-    <p><b>Liều nhập</b>: ca 2 trở đi làm tròn lên 0,1 mCi; ca 1 nhận phần chênh lệch để tổng cột khớp tổng hoạt độ nhận.</p>
-    <p><b>Liều cần</b> được tính ngược từ ca cuối: Liều cần ca hiện tại = Liều dùng ca hiện tại + Liều cần ca sau ÷ Hệ số còn lại giữa hai giờ tiêm.</p>
-    <p><b>Còn</b> = Liều cần − Liều dùng. Liều cần tại mốc nhận được quy đổi ngược từ giờ tiêm ca đầu về giờ nhận thuốc.</p>
-  </div>
-</details>
+<h2>Bảng chia liều ¹⁸F-FDG (theo file Excel v5)</h2>
+<p class="help">Nhập số liệu của lọ thuốc và từng ca (công thức sheet "Chia liều theo tổng lọ"). Bảng đang nhập sẽ mất khi tải lại trang; bấm lưu ở mục Lịch sử chụp để giữ lại. Luôn kiểm tra lại thể tích rút trước khi tiêm.</p>
+<div id="petctExcel"></div>
+</section>
+<section class="card">
+<h2>Lịch sử chụp PET/CT</h2>
+<p class="help">Chỉ quản trị viên và tài khoản được cấp quyền mới lưu và xem được.</p>
+<div id="petctHistory"></div>
 </section>
 
 </main>
@@ -1108,7 +1069,7 @@ Bảng này dùng cho đơn vị quen tính liều theo mCi/kg. Có thể đối
 </dialog>
 
 <footer class="site-footer">
-  <div>© 2026 Khoa Dược · Bệnh viện VPMED Tân Hưng <span id="vpmedLatestVersion" class="site-version" aria-live="polite">· v5.8.27</span></div>
+  <div>© 2026 Khoa Dược · Bệnh viện VPMED Tân Hưng <span id="vpmedLatestVersion" class="site-version" aria-live="polite">· v5.8.28</span></div>
   <div><a class="nav-evaluation" href="phieu-danh-gia.html" target="_blank" rel="noopener">Phiếu đánh giá phần mềm</a> · <a href="https://www.facebook.com/KhoaDuoc.VPMEDTanHung/" target="_blank" rel="noopener noreferrer">Facebook</a> · Công cụ hỗ trợ, không thay thế đánh giá lâm sàng.</div>
   <details class="site-policy" id="sitePolicy">
     <summary>Chính sách sử dụng và minh bạch nguồn</summary>
