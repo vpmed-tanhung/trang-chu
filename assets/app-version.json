@@ -1,10 +1,10 @@
 {
-  "version": "2026.12.23.1",
-  "displayVersion": "5.8.28",
-  "updatedAt": "2026-12-23T09:08:42+07:00",
-  "note": "Mục PET/CT tính theo bảng Excel chia liều FDG v5.",
-  "buildId": "v5.8.28-2026.12.23.1",
+  "version": "2026.12.24.1",
+  "displayVersion": "5.8.29",
+  "updatedAt": "2026-12-24T07:41:10+07:00",
+  "note": "Sửa lỗi mục PET/CT bị trống do trình duyệt giữ bản nạp cũ.",
+  "buildId": "v5.8.29-2026.12.24.1",
   "clinicalDataVersion": "sha256-e45d05870a3e04bb5c99c8ac",
-  "previousVersion": "2026.12.15.1",
-  "previousDisplayVersion": "5.8.27"
+  "previousVersion": "2026.12.23.1",
+  "previousDisplayVersion": "5.8.28"
 }
