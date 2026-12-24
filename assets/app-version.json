@@ -1,10 +1,10 @@
 {
-  "version": "2026.12.15.1",
-  "displayVersion": "5.8.27",
-  "updatedAt": "2026-12-15T13:00:00+07:00",
-  "note": "Khắc phục công khai bản tin mới; đồng bộ bộ nhớ đệm và luồng mở PDF trên thiết bị di động.",
-  "buildId": "v5.8.27-2026.12.15.1",
+  "version": "2026.12.23.1",
+  "displayVersion": "5.8.28",
+  "updatedAt": "2026-12-23T09:08:42+07:00",
+  "note": "Mục PET/CT tính theo bảng Excel chia liều FDG v5.",
+  "buildId": "v5.8.28-2026.12.23.1",
   "clinicalDataVersion": "sha256-e45d05870a3e04bb5c99c8ac",
-  "previousVersion": "2026.12.10.1",
-  "previousDisplayVersion": "5.8.26"
+  "previousVersion": "2026.12.15.1",
+  "previousDisplayVersion": "5.8.27"
 }

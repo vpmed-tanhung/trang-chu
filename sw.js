@@ -1,6 +1,6 @@
 'use strict';
 
-const APP_VERSION = '2026.12.15.1';
+const APP_VERSION = '2026.12.23.1';
 const NAVIGATION_CACHE_RECOVERY_BUILD = '2026.12.15.1';
 const CLINICAL_DATA_VERSION = 'sha256-e45d05870a3e04bb5c99c8ac';
 const APP_SHELL_CACHE = `vpmed-shell-${APP_VERSION}`;
