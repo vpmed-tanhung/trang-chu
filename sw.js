@@ -1,6 +1,6 @@
 'use strict';
 
-const APP_VERSION = '2026.12.24.1';
+const APP_VERSION = '2026.12.24.2';
 const NAVIGATION_CACHE_RECOVERY_BUILD = '2026.12.15.1';
 const CLINICAL_DATA_VERSION = 'sha256-e45d05870a3e04bb5c99c8ac';
 const APP_SHELL_CACHE = `vpmed-shell-${APP_VERSION}`;
@@ -30,7 +30,7 @@ const APP_SHELL = [
   './assets/platform-shell.css?v=20261201-shared-header',
   './assets/navy-theme.css?v=20260828-original-colors-pulse-v2',
   './assets/vpmed-access.js?v=20261215-bulletin-publication-mobile-tabs',
-  './assets/platform-shell.js?v=20261224-petct-excel',
+  './assets/platform-shell.js?v=20261224-history-fold',
   './assets/pharmacy-library.css?v=20261215-bulletin-publication-mobile-tabs',
   './assets/pharmacy-library.js?v=20261216-pdf-mobile-viewer',
   './assets/pharmacy-pdf.js?v=20261216-pdf-diagnostics',

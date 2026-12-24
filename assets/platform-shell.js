@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const BUILD_VERSION = '2026.12.24.1';
+  const BUILD_VERSION = '2026.12.24.2';
   const IS_INSTALLED_APP = (() => {
     try {
       return new URL(location.href).searchParams.get('vpmed_app') === 'installed' ||
@@ -115,11 +115,11 @@
       ]
     },
     'petct-dose': {
-      styles: ['assets/petct-excel.css?v=20261223-excel-v5'],
+      styles: ['assets/petct-excel.css?v=20261224-history-fold'],
       scripts: [
         'assets/petct_excel_calculator.js?v=20261223-excel-v5',
-        'assets/petct-tool.js?v=20261223-excel-v5',
-        'assets/petct-history.js?v=20261223-history-v1'
+        'assets/petct-tool.js?v=20261224-history-fold',
+        'assets/petct-history.js?v=20261224-history-fold'
       ]
     },
     hepatotoxicity: {

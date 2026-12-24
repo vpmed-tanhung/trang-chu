@@ -212,7 +212,8 @@
       rows: plan.rows.map((row, i) => Object.assign({}, options.patients[i], row))
     };
     const bad = plan.rows.filter(row => row.warning !== 'OK').length;
-    status.textContent = bad ? bad + ' ca có cảnh báo, kiểm tra trước khi rút thuốc.' : '';
+    status.textContent = bad ? bad + ' ca có cảnh báo, kiểm tra trước khi rút thuốc.' :
+      (rows.length ? '' : 'Bấm "Thêm ca" để nhập bệnh nhân.');
     status.className = 'petct-xl-status ' + (bad ? 'warn' : 'ok');
     show('totalDose', fmt(plan.totalDose));
     show('totalSyringe', fmt(plan.totalSyringe));
@@ -238,7 +239,6 @@
       addRows(target, 'vial', Number(button.dataset.add));
     } else if (button.hasAttribute('data-clear')) {
       target.querySelector('.petct-xl-table tbody').innerHTML = '';
-      addRows(target, 'vial', 5);
     } else if (button.hasAttribute('data-remove')) {
       button.closest('tr').remove();
       addRows(target, 'vial', 0);
@@ -246,7 +246,6 @@
     update();
   });
 
-  addRows(host.querySelector('[data-panel="vial"]'), 'vial', 5);
   const now = new Date();
   host.querySelector('[data-head="date"]').value = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   update();

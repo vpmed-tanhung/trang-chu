@@ -11,6 +11,10 @@
 #petctHistory .petct-xl-summary dt{font-size:12px}
 #petctHistory .petct-xl-summary dd{margin:2px 0 0;font-weight:700}
 #petctHistory .petct-xl-scroll{overflow-x:auto;margin-bottom:12px}
+#petctHistory .petct-refs-bottom{margin:12px 0 0}
+#petctHistory .petct-xl-history{padding:12px}
+#petctHistory [data-list]{max-height:420px;overflow:auto}
+#petctHistory [data-list] thead th{position:sticky;top:0;background:#d9e1f2;color:#1f3864}
 #petctHistory table{border-collapse:collapse;min-width:100%}
 #petctHistory th,#petctHistory td{border:1px solid #cbd5e1;padding:4px 6px;text-align:center;white-space:nowrap;font-size:13px}
 #petctExcel .petct-xl-scroll{overflow-x:auto}

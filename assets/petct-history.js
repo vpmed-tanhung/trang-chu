@@ -52,17 +52,18 @@
     host.innerHTML =
       '<div class="actions"><button type="button" class="btn" data-save>Lưu các ca trong bảng vào lịch sử</button></div>' +
       '<div class="petct-xl-status" role="status"></div>' +
-      '<h3>Xem lại và tổng kết năm</h3>' +
+      '<details class="petct-refs-bottom"><summary>Xem lịch sử và tổng kết năm</summary><div class="petct-xl-history">' +
       '<div class="petct-xl-head"><label>Năm<input type="number" data-year min="2000" max="2100"></label>' +
       '<label>Tìm mã BN<input type="text" data-search></label></div>' +
       '<div class="actions"><button type="button" class="btn2" data-load>Xem</button><button type="button" class="btn2" data-csv>Xuất Excel (CSV)</button></div>' +
-      '<dl class="petct-xl-summary"></dl><div class="petct-xl-scroll" data-months></div><div class="petct-xl-scroll" data-list></div>';
+      '<dl class="petct-xl-summary"></dl><div class="petct-xl-scroll" data-months></div><div class="petct-xl-scroll" data-list></div></div></details>';
 
     const status = host.querySelector('.petct-xl-status');
     const yearInput = host.querySelector('[data-year]');
     yearInput.value = new Date().getFullYear();
     let records = [];
 
+    const details = host.querySelector('details');
     const say = (text, ok) => { status.textContent = text; status.className = 'petct-xl-status ' + (ok ? 'ok' : 'warn'); };
     const client = () => win.VPMED_AUTH && win.VPMED_AUTH.client;
     const fail = error => say(/permission|policy|row-level/i.test(error.message)
@@ -169,6 +170,8 @@
       win.URL.revokeObjectURL(link.href);
     }
 
+    // Mở mục là tải luôn dữ liệu của năm đang chọn.
+    details.addEventListener('toggle', () => { if (details.open) load(); });
     host.addEventListener('input', event => { if (event.target.hasAttribute('data-search') && records.length) render(); });
     host.addEventListener('click', async event => {
       const b = event.target.closest('button');

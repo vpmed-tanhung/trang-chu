@@ -1,10 +1,10 @@
 {
-  "version": "2026.12.24.1",
-  "displayVersion": "5.8.29",
-  "updatedAt": "2026-12-24T07:41:10+07:00",
-  "note": "Sửa lỗi mục PET/CT bị trống do trình duyệt giữ bản nạp cũ.",
-  "buildId": "v5.8.29-2026.12.24.1",
+  "version": "2026.12.24.2",
+  "displayVersion": "5.8.30",
+  "updatedAt": "2026-12-24T07:49:41+07:00",
+  "note": "PET/CT: lịch sử chụp thu gọn, bảng chia liều bắt đầu không có dòng.",
+  "buildId": "v5.8.30-2026.12.24.2",
   "clinicalDataVersion": "sha256-e45d05870a3e04bb5c99c8ac",
-  "previousVersion": "2026.12.23.1",
-  "previousDisplayVersion": "5.8.28"
+  "previousVersion": "2026.12.24.1",
+  "previousDisplayVersion": "5.8.29"
 }
