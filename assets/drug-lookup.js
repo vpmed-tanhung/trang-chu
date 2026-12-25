@@ -31,10 +31,10 @@
   const PUBLIC_FIELDS = 'drug_id,content,draft_revision,reviewer_name,reviewed_at';
   let auth = null, approved = new Map(), drafts = new Map(), loadError = '', sequence = 0, current = null, dirty = false;
   const readClient = () => auth?.client || window.VPMED_PUBLIC_LIBRARY_CLIENT;
-  // Khách không đăng nhập chỉ thấy thuốc đã được dược sĩ kiểm duyệt.
-  const visible = () => auth ? index : index.filter((x) => approved.has(x.d.id));
+  // Chỉ người biên tập thấy thuốc chưa duyệt; mọi người khác chỉ thấy thuốc dược sĩ đã kiểm duyệt.
+  const visible = () => canEdit() ? index : index.filter((x) => approved.has(x.d.id));
   const canEdit = () => auth?.canEditContent === true && auth?.profile?.status === 'approved';
-  const isPending = (id) => drafts.has(id) && approved.get(id)?.draft_revision !== drafts.get(id);
+  const isPending = (id) => !approved.has(id) || (drafts.has(id) && approved.get(id).draft_revision !== drafts.get(id));
   const check = (result) => { if (result.error) throw result.error; return result.data; };
   const say = (message) => window.alert(message);
   const leave = () => !dirty || window.confirm('Bạn có thay đổi chưa lưu. Rời đi và bỏ thay đổi?') && !(dirty = false);
@@ -147,7 +147,7 @@
   }
   modes.forEach(([label], i) => tabs.append(button('', label, () => renderLinks(i))));
   quick.append(tabs, links);
-  const risky = () => visible().filter((x) => x.d.highRisk);
+  const risky = () => visible().filter((x) => x.d.highRisk).sort((a, b) => a.d.riskNo - b.d.riskNo);
   const alertTile = button('dl-tile dl-risk', '', () => { setCrumbs(['Thuốc nguy cơ cao']); showList('Thuốc nguy cơ cao', risky(), risky().length); });
   const alertText = el('span');
   const riskCount = el('small');
@@ -188,7 +188,7 @@
     const none = !visible().length;
     renderGroups();
     renderLinks(0);
-    riskCount.textContent = `${risky().length} thuốc · theo QĐ 29/QĐ-BYT`;
+    riskCount.textContent = `${risky().length} thuốc · Danh mục của Bệnh viện VPMED Tân Hưng`;
     alertTile.hidden = !risky().length;
     heading.hidden = quick.hidden = none;
     empty.hidden = !none || !!loadError;
@@ -278,7 +278,12 @@
       ['Đường dùng', d.productRoute], ['Quy cách', d.pack]]
       .forEach(([k, v]) => { if (v) facts.append(el('dt', '', k), el('dd', '', v)); });
     info.append(facts);
-    if (d.highRisk) info.append(el('p', 'dl-alert', `⚠️ Thuốc nguy cơ cao: ${d.highRisk}`));
+    if (d.highRisk) {
+      const alert = el('div', 'dl-alert');
+      alert.append(el('div', '', `⚠️ Thuốc nguy cơ cao (báo động đỏ) · ${d.highRisk}`),
+        el('p', '', `Nguy cơ chính: ${d.riskNote}`), el('p', '', `Biện pháp kiểm soát bắt buộc: ${d.riskControl}`));
+      info.append(alert);
+    }
     head.append(media, info);
     detail.append(head);
 
@@ -347,7 +352,6 @@
     const box = el('div', 'dl-editor');
     box.append(el('strong', '', pending ? 'Bản nháp chờ duyệt – người dùng chưa thấy nội dung này' : published ? 'Nội dung đang hiển thị cho người dùng' : 'Chưa có bản nháp'));
     (draft?.content.editorNote || []).forEach((note) => box.append(el('p', 'dl-note', note)));
-    if (d.highRiskPending) box.append(el('p', 'dl-note', `Nguy cơ cao, chờ khoa xác nhận: ${d.highRiskPending}`));
     const actions = el('div', 'dl-actions');
     const run = async (task) => {
       actions.querySelectorAll('button').forEach((x) => { x.disabled = true; });
