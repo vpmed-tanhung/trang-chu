@@ -1,7 +1,7 @@
 /* VPMED – Tra cứu thuốc. Nội dung chuyên môn chỉ hiện sau khi dược sĩ kiểm duyệt. */
 (() => {
   'use strict';
-  const view = document.getElementById('view-thong-tin-thuoc');
+  const view = document.getElementById('view-huong-dan-su-dung');
   const drugs = window.VPMED_DRUG_CATALOG;
   if (!view || !Array.isArray(drugs) || view.querySelector('.drug-lookup')) return;
 
@@ -28,7 +28,11 @@
   };
 
   const DRAFTS = 'pharmacy_drug_drafts', PUBLISHED = 'pharmacy_drug_published';
+  const PUBLIC_FIELDS = 'drug_id,content,draft_revision,reviewer_name,reviewed_at';
   let auth = null, approved = new Map(), drafts = new Map(), loadError = '', sequence = 0, current = null, dirty = false;
+  const readClient = () => auth?.client || window.VPMED_PUBLIC_LIBRARY_CLIENT;
+  // Khách không đăng nhập chỉ thấy thuốc đã được dược sĩ kiểm duyệt.
+  const visible = () => auth ? index : index.filter((x) => approved.has(x.d.id));
   const canEdit = () => auth?.canEditContent === true && auth?.profile?.status === 'approved';
   const isPending = (id) => drafts.has(id) && approved.get(id)?.draft_revision !== drafts.get(id);
   const check = (result) => { if (result.error) throw result.error; return result.data; };
@@ -66,7 +70,7 @@
   root.append(crumbs, search, results, detail, home);
 
   const setCrumbs = (...items) => {
-    crumbs.replaceChildren(button('', 'Thông tin thuốc', goHome));
+    crumbs.replaceChildren(button('', 'Hướng dẫn sử dụng', goHome));
     items.forEach(([label, onclick]) => crumbs.append(el('span', '', '/'), onclick ? button('', label, onclick) : el('span', '', label)));
   };
 
@@ -104,35 +108,37 @@
 
   function openGroup(name) {
     setCrumbs([name]);
-    showList(name, index.filter((x) => x.group === name));
+    showList(name, visible().filter((x) => x.group === name));
   }
 
   // Lưới nhóm trị liệu
-  const counts = new Map();
-  index.forEach((x) => counts.set(x.group, (counts.get(x.group) || 0) + 1));
   const icons = [[/khong phai/, '📦'], [/tim mach/, '❤️'], [/mau va/, '🩸'], [/khang sinh/, '🦠'], [/khang nam/, '🧫'], [/tieu hoa/, '🍽️'], [/ho hap/, '🫁'],
     [/than kinh/, '🧠'], [/giam dau/, '🌡️'], [/noi tiet - dai/, '🩺'], [/dai thao/, '🩺'], [/ung thu/, '🎗️'], [/vitamin/, '🍊'], [/dich truyen/, '💧'], [/mat/, '👁️'],
     [/gay me/, '😷'], [/cap cuu/, '🚑'], [/di ung/, '🤧'], [/da lieu/, '🧴'], [/san phu/, '🤰'], [/than - tiet|than – tiet/, '🚰'], [/can quang/, '🩻'], [/dong y/, '🌿']];
   const iconOf = (name) => (icons.find(([re]) => re.test(fold(name))) || [null, '💊'])[1];
   const groups = el('div', 'dl-grid');
-  [...counts].sort((x, y) => (x[0] === 'Chưa phân nhóm') - (y[0] === 'Chưa phân nhóm') || x[0].localeCompare(y[0], 'vi'))
-    .forEach(([name, count]) => {
-      const tile = button('dl-tile', '', () => openGroup(name));
-      const text = el('span');
-      text.append(el('strong', '', name), el('small', '', `${count} thuốc`));
-      tile.append(el('i', '', iconOf(name)), text);
-      groups.append(tile);
-    });
+  function renderGroups() {
+    const counts = new Map();
+    visible().forEach((x) => counts.set(x.group, (counts.get(x.group) || 0) + 1));
+    groups.replaceChildren(...[...counts].sort((x, y) => (x[0] === 'Chưa phân nhóm') - (y[0] === 'Chưa phân nhóm') || x[0].localeCompare(y[0], 'vi'))
+      .map(([name, count]) => {
+        const tile = button('dl-tile', '', () => openGroup(name));
+        const text = el('span');
+        text.append(el('strong', '', name), el('small', '', `${count} thuốc`));
+        tile.append(el('i', '', iconOf(name)), text);
+        return tile;
+      }));
+  }
 
   // Bảng tra cứu nhanh phía dưới
   const quick = el('div', 'dl-card dl-quick');
   const tabs = el('div', 'dl-tabs');
   const links = el('div', 'dl-links');
-  const actives = [...new Set(index.map((x) => x.d.active))].sort((x, y) => x.localeCompare(y, 'vi'));
+  const actives = () => [...new Set(visible().map((x) => x.d.active).filter(Boolean))].sort((x, y) => x.localeCompare(y, 'vi'));
   const modes = [
-    ['Tra cứu thuốc', () => index.map((x) => [(x.d.brands || []).join(', '), () => show(x.d)]), () => showList('Tất cả thuốc', index)],
-    ['Tra cứu dược chất', () => actives.map((a) => [a, () => { setCrumbs([a]); showList(a, index.filter((x) => x.d.active === a)); }]),
-      () => renderLinks(1, actives.length)]];
+    ['Tra cứu thuốc', () => visible().map((x) => [(x.d.brands || []).join(', '), () => show(x.d)]), () => showList('Tất cả thuốc', visible())],
+    ['Tra cứu dược chất', () => actives().map((a) => [a, () => { setCrumbs([a]); showList(a, visible().filter((x) => x.d.active === a)); }]),
+      () => renderLinks(1, actives().length)]];
   function renderLinks(mode, limit = 9) {
     [...tabs.children].forEach((tab, i) => tab.setAttribute('aria-pressed', String(i === mode)));
     const [, items, all] = modes[mode];
@@ -141,10 +147,11 @@
   }
   modes.forEach(([label], i) => tabs.append(button('', label, () => renderLinks(i))));
   quick.append(tabs, links);
-  const risky = index.filter((x) => x.d.highRisk);
-  const alertTile = button('dl-tile dl-risk', '', () => { setCrumbs(['Thuốc nguy cơ cao']); showList('Thuốc nguy cơ cao', risky, risky.length); });
+  const risky = () => visible().filter((x) => x.d.highRisk);
+  const alertTile = button('dl-tile dl-risk', '', () => { setCrumbs(['Thuốc nguy cơ cao']); showList('Thuốc nguy cơ cao', risky(), risky().length); });
   const alertText = el('span');
-  alertText.append(el('strong', '', 'Thuốc nguy cơ cao'), el('small', '', `${risky.length} thuốc · theo QĐ 29/QĐ-BYT`));
+  const riskCount = el('small');
+  alertText.append(el('strong', '', 'Thuốc nguy cơ cao'), riskCount);
   alertTile.append(el('i', '', '⚠️'), alertText);
   const tools = el('div', 'dl-card dl-tools');
   tools.hidden = true;
@@ -175,15 +182,27 @@
   tools.append(el('strong', '', 'Kiểm duyệt nội dung'), pendingButton, approvedButton, importButton, importInput);
   const status = el('p', 'dl-note');
   status.hidden = true;
-  home.append(status, tools, alertTile, el('h3', 'dl-heading', 'Thuốc theo nhóm trị liệu'), groups, quick);
+  const empty = el('p', 'dl-missing', 'Chưa có thuốc nào được dược sĩ kiểm duyệt.');
+  const heading = el('h3', 'dl-heading', 'Thuốc theo nhóm trị liệu');
+  function renderHome() {
+    const none = !visible().length;
+    renderGroups();
+    renderLinks(0);
+    riskCount.textContent = `${risky().length} thuốc · theo QĐ 29/QĐ-BYT`;
+    alertTile.hidden = !risky().length;
+    heading.hidden = quick.hidden = none;
+    empty.hidden = !none || !!loadError;
+  }
+  home.append(status, empty, tools, alertTile, heading, groups, quick);
 
   async function load() {
     const run = ++sequence;
     let published = [], saved = [];
     loadError = '';
-    if (auth?.client) {
+    const client = readClient();
+    if (client) {
       try {
-        published = check(await auth.client.from(PUBLISHED).select('drug_id,draft_revision,reviewer_name,reviewed_at'));
+        published = check(await client.from(PUBLISHED).select('drug_id,draft_revision,reviewer_name,reviewed_at'));
         if (canEdit()) saved = check(await auth.client.from(DRAFTS).select('drug_id,revision'));
       } catch (error) { loadError = 'Không tải được nội dung kiểm duyệt. Vui lòng kiểm tra kết nối và tải lại trang.'; }
     }
@@ -193,6 +212,7 @@
     status.textContent = loadError;
     status.hidden = !loadError;
     tools.hidden = !canEdit();
+    renderHome();
     pendingButton.textContent = `● Chờ kiểm duyệt (${drugs.filter((d) => isPending(d.id)).length})`;
     approvedButton.textContent = `✔ Đã kiểm duyệt (${approved.size})`;
     if (current && !dirty) show(current, false);
@@ -204,16 +224,8 @@
     const words = fold(input.value).split(/\s+/).filter(Boolean);
     if (!words.length) { goHome(); return; }
     setCrumbs(['Kết quả tìm kiếm']);
-    showList('Kết quả', index.filter((x) => words.every((w) => x[scope].includes(w))));
+    showList('Kết quả', visible().filter((x) => words.every((w) => x[scope].includes(w))));
   }
-
-  const pdfLink = (path, label) => {
-    const a = el('a', 'dl-pdf', label);
-    a.href = path.split('/').map(encodeURIComponent).join('/');
-    a.target = '_blank';
-    a.rel = 'noopener';
-    return a;
-  };
 
   // [mục, tiêu đề mục, [[trường, tiêu đề]]]
   const SECTIONS = [
@@ -239,9 +251,10 @@
     detail.replaceChildren(el('p', 'dl-missing', 'Đang tải…'));
 
     let published = null, draft = null, error = '';
-    if (auth?.client) {
+    const client = readClient();
+    if (client) {
       try {
-        published = check(await auth.client.from(PUBLISHED).select('*').eq('drug_id', d.id).maybeSingle());
+        published = check(await client.from(PUBLISHED).select(PUBLIC_FIELDS).eq('drug_id', d.id).maybeSingle());
         if (canEdit()) draft = check(await auth.client.from(DRAFTS).select('*').eq('drug_id', d.id).maybeSingle());
       } catch (e) { error = 'Không tải được nội dung. Vui lòng tải lại trang.'; }
     }
@@ -266,8 +279,6 @@
       .forEach(([k, v]) => { if (v) facts.append(el('dt', '', k), el('dd', '', v)); });
     info.append(facts);
     if (d.highRisk) info.append(el('p', 'dl-alert', `⚠️ Thuốc nguy cơ cao: ${d.highRisk}`));
-    if (d.hdsd) info.append(pdfLink(d.hdsd.pdf, '📄 Xem tờ HDSD gốc'));
-    (d.bulletins || []).forEach((path, i) => info.append(pdfLink(path, `📋 Thông tin thuốc của HĐT&ĐT${i ? ` (${i + 1})` : ''}`)));
     head.append(media, info);
     detail.append(head);
 
@@ -399,7 +410,6 @@
   }
 
   input.addEventListener('input', runSearch);
-  renderLinks(0);
   setCrumbs();
   view.querySelector('.library-heading').after(root);
 
@@ -412,4 +422,5 @@
   window.addEventListener('vpmed-content-permissions-changed', (e) => applyAuth(e.detail));
   window.addEventListener('vpmed-auth-offline', () => applyAuth(null));
   applyAuth(window.VPMED_AUTH || null);
+  if (!readClient()) window.addEventListener('load', () => load(), {once: true});
 })();

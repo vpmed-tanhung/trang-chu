@@ -68,11 +68,11 @@
   const FEATURE_BUNDLES = Object.freeze({
     home: PHARMACY_LIBRARY,
     sources: {styles: [], scripts: []},
-    'thong-tin-thuoc': {
-      styles: [...PHARMACY_LIBRARY.styles, 'assets/drug-lookup.css?v=20261225'],
-      scripts: [...PHARMACY_LIBRARY.scripts, 'assets/drug-catalog.js?v=20261225', 'assets/drug-lookup.js?v=20261225']
+    'thong-tin-thuoc': PHARMACY_LIBRARY,
+    'huong-dan-su-dung': {
+      styles: [...PHARMACY_LIBRARY.styles, 'assets/drug-lookup.css?v=20261225b'],
+      scripts: [...PHARMACY_LIBRARY.scripts, 'assets/drug-catalog.js?v=20261225b', 'assets/drug-lookup.js?v=20261225b']
     },
-    'huong-dan-su-dung': PHARMACY_LIBRARY,
     'cap-cuu-phan-ve': {
       styles: [],
       scripts: [],
@@ -743,7 +743,17 @@
     const state = document.documentElement.classList;
     if (state.contains('vpmed-auth-checking') && !state.contains('vpmed-private-entry')) {
       markInitialResources();
-      loadBundle('home').catch((error) => console.error('[VPMED] Không thể tải trang Khoa Dược', error));
+      const fail = (error) => console.error('[VPMED] Không thể tải trang Khoa Dược', error);
+      // Khách không đăng nhập không đi qua initialize(): tự nạp tra cứu khi mở Hướng dẫn sử dụng.
+      const home = loadBundle('home');
+      const loadGuestGuide = () => {
+        if (state.contains('vpmed-auth-checking') && location.hash === '#huong-dan-su-dung') {
+          home.then(() => loadBundle('huong-dan-su-dung')).catch(fail);
+        }
+      };
+      window.addEventListener('hashchange', loadGuestGuide);
+      home.catch(fail);
+      loadGuestGuide();
     }
     startAfterAuthorization();
   }

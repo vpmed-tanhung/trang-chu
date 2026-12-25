@@ -77,3 +77,4 @@
 .dl-form{display:grid;gap:12px;margin-top:12px}
 .dl-form label{display:grid;gap:4px;font-weight:700;margin:0}
 .dl-form textarea{width:100%;box-sizing:border-box;font:inherit;font-weight:400;padding:10px;border:1px solid #cbd5e1;border-radius:8px;resize:vertical}
+.drug-lookup [hidden]{display:none!important}
