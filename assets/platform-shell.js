@@ -68,7 +68,10 @@
   const FEATURE_BUNDLES = Object.freeze({
     home: PHARMACY_LIBRARY,
     sources: {styles: [], scripts: []},
-    'thong-tin-thuoc': PHARMACY_LIBRARY,
+    'thong-tin-thuoc': {
+      styles: [...PHARMACY_LIBRARY.styles, 'assets/drug-lookup.css?v=20261225'],
+      scripts: [...PHARMACY_LIBRARY.scripts, 'assets/drug-catalog.js?v=20261225', 'assets/drug-lookup.js?v=20261225']
+    },
     'huong-dan-su-dung': PHARMACY_LIBRARY,
     'cap-cuu-phan-ve': {
       styles: [],

@@ -1,0 +1,79 @@
+.drug-lookup{margin-bottom:16px;color:#111827}
+.drug-lookup button{font:inherit}
+.dl-crumbs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:14px}
+.dl-crumbs button,.dl-links button,.dl-more{border:0;background:none;padding:0;color:#1d4ed8;cursor:pointer;text-align:left}
+.dl-card{background:#fff;border-radius:14px;padding:18px}
+.dl-search{display:grid;gap:12px}
+.dl-search h2{margin:0;font-size:1.25em}
+.dl-search input[type=search]{width:100%;box-sizing:border-box;padding:13px 18px;font-size:16px;border:0;border-radius:999px;background:#edf0f5}
+.dl-scopes{display:flex;flex-wrap:wrap;gap:8px 24px}
+.dl-scopes label{display:flex;align-items:center;gap:4px;margin:0;cursor:pointer}
+.dl-scopes input{width:auto;margin:0}
+.dl-heading{margin:20px 0 12px;font-size:1.15em}
+.dl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.dl-tile{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;color:#111827;border:1px solid #e5e7eb;border-radius:12px;padding:14px;cursor:pointer;min-width:0}
+.dl-tile:hover{border-color:#1d4ed8}
+.dl-tile i{font-style:normal;font-size:28px}
+.dl-tile span{display:grid;min-width:0;overflow-wrap:anywhere}
+.dl-tile small{color:#6b7280}
+.dl-more{margin-top:14px}
+.dl-quick{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;margin-top:16px}
+.dl-tabs{display:grid;align-content:start;gap:4px}
+.dl-tabs button{text-align:left;padding:10px 14px;border:0;border-radius:8px;background:none;color:#374151;cursor:pointer}
+.dl-tabs button[aria-pressed="true"]{background:#eef2f7;font-weight:700}
+.dl-links{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:0 18px;align-content:start}
+.dl-links button{padding:9px 0;border-bottom:1px solid #e5e7eb;overflow-wrap:anywhere}
+.dl-detail{scroll-margin-top:var(--dl-top,0px);margin-top:16px;color:#1f2937;line-height:1.65;overflow-wrap:anywhere}
+.dl-head{display:grid;grid-template-columns:minmax(220px,2fr) 3fr;gap:24px;padding-bottom:20px;border-bottom:8px solid #edf0f3}
+.dl-media{display:grid;place-content:center;justify-items:center;min-height:240px;border:1px solid #e5e7eb;border-radius:12px;color:#6b7280}
+.dl-pill{font-size:72px}
+.dl-title{margin:0;font-size:1.45em;line-height:1.35;color:#111827}
+.dl-active{margin:4px 0 14px;color:#2563eb}
+.dl-facts{display:grid;grid-template-columns:minmax(92px,150px) 1fr;gap:10px 14px;margin:0}
+.dl-facts dt{color:#6b7280}.dl-facts dd{margin:0}
+.dl-body{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;padding-top:16px}
+.dl-nav{align-self:start;position:sticky;top:calc(var(--dl-top,0px) + 8px);display:grid;gap:4px;background:#fff}
+.dl-nav button{text-align:left;padding:12px 16px;border:0;border-radius:8px;background:none;color:#4b5563;font:inherit;cursor:pointer}
+.dl-nav button[aria-current="true"]{background:#eef2f7;color:#111827;font-weight:700}
+.dl-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.dl-bar h4{margin:0}
+.dl-size{display:flex;align-items:center;gap:4px;font-size:13px;color:#6b7280}
+.dl-size button{border:1px solid #d1d5db;background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer}
+.dl-size button[aria-pressed="true"]{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.dl-section{scroll-margin-top:calc(var(--dl-top,0px) + 70px)}
+.dl-main h4{font-size:1.15em;color:#111827;margin:20px 0 8px}
+.dl-main h5{font-size:1em;color:#111827;margin:16px 0 4px}
+.dl-main p,.dl-main ul{margin:6px 0}
+.dl-missing{color:#9ca3af;font-style:italic}
+.dl-note{font-size:.92em;background:#fff7ed;border-left:3px solid #f59e0b;padding:8px 10px}
+.dl-large{font-size:1.18em}
+@media (max-width:720px){
+.dl-quick{grid-template-columns:minmax(0,1fr)}
+.dl-head,.dl-body{grid-template-columns:minmax(0,1fr)}
+.dl-media{min-height:140px}
+.dl-nav{display:flex;overflow-x:auto;z-index:5;top:var(--dl-top,0px);padding:8px 0}
+.dl-nav button{flex:none;padding:8px 12px}
+}
+.dl-src{display:block;color:#9ca3af;font-size:.8em;margin:2px 0 6px}
+.dl-pdf{display:block;margin-top:10px;color:#1d4ed8;font-weight:600}
+.dl-body.dl-closed{max-height:520px;overflow:hidden;position:relative}
+.dl-body.dl-closed::after{content:"";position:absolute;left:0;right:0;bottom:0;height:110px;background:linear-gradient(transparent,#fff);pointer-events:none}
+.dl-expand{display:block;margin:8px auto 0;padding:10px 24px;border:0;background:none;color:#111827;font-weight:600;cursor:pointer}
+
+.dl-tile.dl-risk{width:100%;margin-top:16px;border:2px solid #dc2626;background:#fef2f2}
+.dl-tile small.dl-badge{color:#b91c1c;font-weight:700}
+.dl-alert{background:#fef2f2;border:1px solid #dc2626;border-radius:8px;padding:8px 12px;color:#991b1b;font-weight:700}
+
+.dl-tile small.dl-ok{color:#15803d;font-weight:700}
+.dl-tile small.dl-wait{color:#b45309;font-weight:700}
+.dl-verified{display:inline-block;background:#f0fdf4;border:1px solid #16a34a;border-radius:8px;padding:6px 12px;color:#166534;font-weight:700;margin:0 0 14px}
+.dl-tools,.dl-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dl-tools{margin-top:16px}
+.drug-lookup button.dl-act{border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#111827;padding:9px 14px;cursor:pointer}
+.drug-lookup button.dl-act.dl-primary{background:#15803d;border-color:#15803d;color:#fff}
+.drug-lookup button.dl-act:disabled{opacity:.5;cursor:wait}
+.dl-editor{margin:14px 0;padding:14px;border:1px dashed #b45309;border-radius:12px;background:#fffbeb}
+.dl-editor .dl-actions{margin-top:10px}
+.dl-form{display:grid;gap:12px;margin-top:12px}
+.dl-form label{display:grid;gap:4px;font-weight:700;margin:0}
+.dl-form textarea{width:100%;box-sizing:border-box;font:inherit;font-weight:400;padding:10px;border:1px solid #cbd5e1;border-radius:8px;resize:vertical}
