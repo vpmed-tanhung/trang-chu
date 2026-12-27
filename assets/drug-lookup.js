@@ -266,7 +266,7 @@
 
   function infoBlock(d, content) {
     const box = el('div', 'dl-info');
-    (content.summary || []).forEach((line) => box.append(el('p', 'dl-summary', line)));
+    tidy(content.summary || []).forEach((line) => box.append(el('p', 'dl-summary', line)));
     const facts = el('dl', 'dl-facts');
     INFO.forEach(([key, label, fallback]) => {
       const value = content[key]?.join('\n') || defaultOf(d, fallback);
@@ -331,6 +331,20 @@
   }
 
   const toLines = (text) => text.split('\n').map((line) => line.trim()).filter(Boolean);
+  // Chữ chép từ PDF/Word hay bị ngắt giữa câu. Chỉ nối khi chắc là cùng một câu: dòng trên đủ dài,
+  // chưa có dấu kết câu, dòng dưới bắt đầu bằng chữ thường và không phải mục liệt kê (a) b) …).
+  function tidy(lines) {
+    const out = [];
+    let last = '';
+    lines.map((line) => line.replace(/[ \t\u00a0]+/g, ' ').trim()).filter(Boolean).forEach((line) => {
+      const joined = out.length && (/,$/.test(last) || last.length >= 35) && !/[.!?:;…]$/.test(last)
+        && /^\p{Ll}/u.test(line) && !/^\p{Ll}[).]\s/u.test(line);
+      if (joined) out[out.length - 1] += ` ${line}`; else out.push(line);
+      last = line;
+    });
+    return out;
+  }
+  const isProse = (key) => key === 'summary' || SECTIONS.some(([, fields]) => fields.some(([name]) => name === key));
 
   // Ảnh nằm ngay trong nội dung thuốc (data URL) nên được lưu, duyệt và gỡ cùng một lần với chữ.
   const PHOTO_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
@@ -459,7 +473,7 @@
       const filled = fields.filter(([key]) => shown[key]?.length);
       filled.forEach(([key, heading]) => {
         if (heading) box.append(el('h5', '', heading));
-        shown[key].forEach((line) => box.append(el('p', '', line)));
+        tidy(shown[key]).forEach((line) => box.append(el('p', '', line)));
       });
       if (fields.length && !filled.length) box.append(el('p', 'dl-missing', 'Đang cập nhật.'));
       const jump = button('', label, () => {
@@ -543,13 +557,24 @@
     };
     const field = (key, label, fallback = '', title = label) => {
       const wrap = el('label', '', label);
-      const chosen = content[key]?.join('\n') || fallback;
+      const chosen = (isProse(key) ? tidy(content[key] || []) : content[key] || []).join('\n') || fallback;
       const area = key === 'category' ? groupList(chosen) : el('textarea');
       area.name = key;
       area.setAttribute('aria-label', title);
       area.value = chosen;
       if (area.tagName === 'TEXTAREA') area.rows = 1;
       area.oninput = () => { dirty = true; grow(area); };
+      if (isProse(key)) area.onpaste = (event) => {
+        const text = event.clipboardData?.getData('text/plain');
+        if (!text) return;
+        event.preventDefault();
+        const clean = tidy(text.split(/\r?\n/)).join('\n');
+        // insertText giữ được Ctrl+Z.
+        if (!document.execCommand('insertText', false, clean)) {
+          area.setRangeText(clean, area.selectionStart, area.selectionEnd, 'end');
+          area.oninput();
+        }
+      };
       wrap.append(area);
       form.append(wrap);
       areas.push([key, area, fallback]);
