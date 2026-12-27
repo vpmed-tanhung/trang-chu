@@ -91,3 +91,6 @@
 .dl-media{overflow:hidden;min-width:0;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center}
 .dl-media:not(:has(img)){grid-template:none;place-items:normal}
 .dl-photo img{display:block;max-width:220px;max-height:220px;border:1px solid #e5e7eb;border-radius:8px}
+.drug-lookup .dl-form textarea{overflow:hidden;min-height:0;line-height:1.5}
+.dl-form h4{font-size:1.15em;color:#111827;margin:14px 0 0}
+.drug-lookup .dl-form select{width:100%;font:inherit;font-weight:400;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff}
