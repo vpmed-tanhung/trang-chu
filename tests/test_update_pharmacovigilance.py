@@ -170,6 +170,21 @@ class PharmacovigilanceUpdaterTests(unittest.TestCase):
             self.assertEqual(sorted(root.iterdir()), sorted([data, fallback]))
             self.assertIn('"id":"new"', fallback.read_text(encoding="utf-8"))
 
+    def test_sections_never_repeat_a_sentence(self) -> None:
+        # Bài chỉ có một câu vừa là câu mở đầu vừa là câu theo dõi: trước đây
+        # câu này bị lặp ở cả "monitor" và "risk", làm workflow báo lỗi.
+        sentence = "Cần theo dõi chức năng thận trong suốt thời gian sử dụng thuốc này."
+        alert = updater.build_alert(
+            "Cập nhật thông tin an toàn của thuốc",
+            "https://canhgiacduoc.org.vn/CanhGiacDuoc/DiemTin/1/thu.htm",
+            {"date": "26/12/2026", "body_text": sentence, "sentences": [sentence]},
+        )
+        for item in (alert, updater.compact_existing_alert(alert)):
+            values = [v.strip().casefold() for f in ("risk", "signs", "action", "monitor") for v in item[f]]
+            self.assertEqual(len(values), len(set(values)))
+            self.assertTrue(all(item[f] for f in ("risk", "signs", "action", "monitor")))
+            self.assertEqual(item["monitor"], [sentence])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -345,6 +345,32 @@ def infer_level(text: str) -> str:
     return "green"
 
 
+# Câu thay thế khi một mục không còn câu riêng nào.
+SECTION_FALLBACKS = {
+    "risk": "Xem đối tượng và yếu tố nguy cơ được nêu trong bài nguồn.",
+    "signs": "Theo dõi các dấu hiệu hoặc biến cố bất thường được mô tả trong bài nguồn.",
+    "action": "Rà soát chỉ định, liều dùng, thời gian điều trị và thuốc dùng đồng thời theo bài nguồn.",
+    "monitor": "Theo dõi đáp ứng và phản ứng có hại; đối chiếu yêu cầu giám sát trong bài nguồn.",
+}
+
+
+def dedupe_sections(item: dict[str, Any]) -> None:
+    """Mỗi câu chỉ xuất hiện ở một mục (workflow từ chối dữ liệu có câu trùng)."""
+    seen: set[str] = set()
+    # Xét "risk" sau cùng vì mục này có thể mượn câu mở đầu đã thuộc mục khác.
+    for field in ("monitor", "action", "signs", "risk"):
+        values = item.get(field)
+        if not isinstance(values, list):
+            continue
+        kept: list[str] = []
+        for value in values:
+            key = str(value).strip().casefold()
+            if key and key not in seen:
+                seen.add(key)
+                kept.append(value)
+        item[field] = kept or [SECTION_FALLBACKS[field]]
+
+
 def build_structured_summary(sentences: list[str], title: str) -> dict[str, Any]:
     """Tạo tóm tắt đủ bối cảnh, nguy cơ, dấu hiệu, hành động và theo dõi."""
     if not sentences:
@@ -439,12 +465,9 @@ def build_structured_summary(sentences: list[str], title: str) -> dict[str, Any]
     if not risk:
         risk = [smart_truncate(sentences[0], 360)]
         used.add(normalize_key(sentences[0]))
-    if not signs:
-        signs = ["Theo dõi các dấu hiệu hoặc biến cố bất thường được mô tả trong bài nguồn."]
-    if not action:
-        action = ["Rà soát chỉ định, liều dùng, thời gian điều trị và thuốc dùng đồng thời theo bài nguồn."]
-    if not monitor:
-        monitor = ["Theo dõi đáp ứng và phản ứng có hại; đối chiếu yêu cầu giám sát trong bài nguồn."]
+    sections = {"risk": risk, "signs": signs, "action": action, "monitor": monitor}
+    dedupe_sections(sections)
+    risk, signs, action, monitor = (sections[f] for f in ("risk", "signs", "action", "monitor"))
 
     summary = build_concise_summary(sentences, title)
 
@@ -462,6 +485,7 @@ def build_structured_summary(sentences: list[str], title: str) -> dict[str, Any]
 def compact_existing_alert(item: dict[str, Any]) -> dict[str, Any]:
     """Rút gọn cả bản tin lịch sử để dữ liệu cũ không mang nguyên bài lên web."""
     normalized = dict(item)
+    dedupe_sections(normalized)
     candidates: list[str] = []
     candidates.extend(split_sentences(str(item.get("summary", ""))))
     for field in ("risk", "signs", "action", "monitor"):
