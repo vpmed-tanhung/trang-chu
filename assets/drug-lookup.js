@@ -321,6 +321,42 @@
 
   const toLines = (text) => text.split('\n').map((line) => line.trim()).filter(Boolean);
 
+  // Ảnh nằm ngay trong nội dung thuốc (data URL) nên được lưu, duyệt và gỡ cùng một lần với chữ.
+  const PHOTO_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+  const PHOTO_LIMIT = 100000; // cả bản ghi thuốc bị giới hạn 200.000 byte
+  const photoOf = (content) => (PHOTO_RE.test(content.photo?.[0] || '') ? content.photo[0] : '');
+
+  function photoImage(src, alt) {
+    const img = el('img');
+    img.src = src;
+    img.alt = alt;
+    return img;
+  }
+
+  async function shrinkPhoto(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      const canvas = document.createElement('canvas');
+      for (const side of [800, 640, 520, 400]) {
+        const scale = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight));
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        const pen = canvas.getContext('2d');
+        pen.fillStyle = '#fff';
+        pen.fillRect(0, 0, canvas.width, canvas.height);
+        pen.drawImage(img, 0, 0, canvas.width, canvas.height);
+        for (const quality of [0.82, 0.68]) {
+          const data = canvas.toDataURL('image/jpeg', quality);
+          if (data.length <= PHOTO_LIMIT) return data;
+        }
+      }
+      throw new Error('Ảnh quá lớn, hãy chọn ảnh khác.');
+    } finally { URL.revokeObjectURL(url); }
+  }
+
   async function show(d, scroll = true) {
     if (!leave()) return;
     current = d;
@@ -350,7 +386,8 @@
 
     const head = el('header', 'dl-head');
     const media = el('div', 'dl-media');
-    media.append(el('span', 'dl-pill', '💊'), el('small', '', 'Chưa có ảnh sản phẩm'));
+    if (photoOf(shown)) media.append(photoImage(photoOf(shown), `Ảnh sản phẩm ${name}`));
+    else media.append(el('span', 'dl-pill', '💊'), el('small', '', 'Chưa có ảnh sản phẩm'));
     const info = el('div');
     info.append(el('h3', 'dl-title', `${name} – ${d.strength}`), el('p', 'dl-active', d.active));
     if (published && !pending) {
@@ -434,6 +471,12 @@
     if (scroll) detail.scrollIntoView({behavior: 'smooth', block: 'start'});
   }
 
+  function askReviewer(d, hint = '') {
+    const name = window.prompt(`Bạn xác nhận đã đọc và đối chiếu toàn bộ nội dung, hình ảnh của ${(d.brands || []).join(', ')}.\nNhập họ tên dược sĩ kiểm duyệt:${hint}`, auth.profile.full_name || '');
+    return name && name.trim().length >= 2 ? name.trim() : '';
+  }
+  const publish = async (d, revision, reviewer) => check(await auth.client.rpc('publish_drug_content', {p_drug_id: d.id, p_revision: revision, p_reviewer: reviewer}));
+
   function editorBar(d, draft, published, pending) {
     const box = el('div', 'dl-editor');
     box.append(el('strong', '', pending ? 'Bản nháp chờ duyệt – người dùng chưa thấy nội dung này' : published ? 'Nội dung đang hiển thị cho người dùng' : 'Chưa có bản nháp'));
@@ -450,12 +493,11 @@
         actions.querySelectorAll('button').forEach((x) => { x.disabled = false; });
       }
     };
-    actions.append(button('dl-act', '✏️ Chỉnh sửa nội dung', () => edit(d, draft, published, box, run)));
+    actions.append(button('dl-act', '✏️ Chỉnh sửa nội dung và ảnh', () => edit(d, draft, published, box, run)));
     if (pending) actions.append(button('dl-act dl-primary', '✔ Duyệt và đưa lên web', () => {
       if (!hasContent(draft.content)) { say('Bản nháp chưa có nội dung.'); return; }
-      const reviewer = window.prompt(`Bạn xác nhận đã đọc và đối chiếu toàn bộ nội dung của ${(d.brands || []).join(', ')}.\nNhập họ tên dược sĩ kiểm duyệt:`, auth.profile.full_name || '');
-      if (!reviewer || reviewer.trim().length < 2) return;
-      run(async () => check(await auth.client.rpc('publish_drug_content', {p_drug_id: d.id, p_revision: draft.revision, p_reviewer: reviewer.trim()})));
+      const reviewer = askReviewer(d);
+      if (reviewer) run(() => publish(d, draft.revision, reviewer));
     }));
     if (published) actions.append(button('dl-act', 'Gỡ khỏi web', () => {
       if (window.confirm('Gỡ nội dung thuốc này? Người dùng sẽ không còn thấy.')) run(async () => check(await auth.client.rpc('unpublish_drug_content', {p_drug_id: d.id})));
@@ -480,16 +522,38 @@
       form.append(wrap);
       areas.push([key, area, fallback]);
     };
+    let photo = photoOf(content);
+    const frame = el('div', 'dl-photo');
+    const picker = el('input');
+    picker.type = 'file';
+    picker.accept = 'image/*';
+    const drop = button('dl-copy', 'Xoá ảnh', () => { photo = ''; picker.value = ''; dirty = true; preview(); });
+    const preview = () => {
+      frame.replaceChildren(...(photo ? [photoImage(photo, 'Ảnh đã chọn')] : []));
+      drop.hidden = !photo;
+    };
+    let reading = Promise.resolve();
+    picker.onchange = () => {
+      const file = picker.files[0];
+      if (!file) return;
+      dirty = true;
+      reading = shrinkPhoto(file).then((data) => { photo = data; preview(); },
+        () => { picker.value = ''; say('Không đọc được ảnh này. Vui lòng chọn ảnh JPG hoặc PNG.'); });
+    };
+    preview();
+    const pickLabel = el('label', '', 'Ảnh sản phẩm (chụp hoặc chọn từ máy)');
+    pickLabel.append(picker);
+    form.append(el('h4', '', 'Ảnh sản phẩm'), pickLabel, frame, drop);
     form.append(el('h4', '', 'Thông tin chung'));
     field('summary', 'Đoạn giới thiệu');
     INFO.forEach(([key, label, fallback]) => field(key, label, defaultOf(d, fallback)));
     form.append(el('h4', '', 'Nội dung chuyên môn'));
     SECTIONS.forEach(([label, fields]) => fields.forEach(([key, heading]) => field(key, heading ? `${label} – ${heading}` : label)));
     const actions = el('div', 'dl-actions');
-    const save = el('button', 'dl-act dl-primary', 'Lưu bản nháp');
+    const save = el('button', 'dl-act dl-primary', '✔ Lưu và duyệt');
     save.type = 'submit';
     actions.append(save, button('dl-act', 'Huỷ', () => { if (leave()) show(d, false); }));
-    form.append(el('small', '', 'Mỗi dòng là một đoạn. Lưu nháp chưa thay đổi nội dung người dùng đang xem.'), actions);
+    form.append(el('small', '', 'Mỗi dòng là một đoạn. Bấm “Lưu và duyệt” rồi nhập họ tên để đưa lên web; bấm Huỷ ở hộp nhập tên thì chỉ lưu nháp.'), actions);
     form.onsubmit = (event) => {
       event.preventDefault();
       const next = {...content};
@@ -499,11 +563,19 @@
         if (lines.length && lines.join('\n') !== fallback) next[key] = lines; else delete next[key];
       });
       run(async () => {
+        await reading;
+        if (photo) next.photo = [photo]; else delete next.photo;
         const table = auth.client.from(DRAFTS);
         const saved = check(await (draft
-          ? table.update({content: next}).eq('drug_id', d.id).eq('revision', draft.revision).select('drug_id')
-          : table.insert({drug_id: d.id, content: next}).select('drug_id')));
+          ? table.update({content: next}).eq('drug_id', d.id).eq('revision', draft.revision).select('drug_id,revision')
+          : table.insert({drug_id: d.id, content: next}).select('drug_id,revision')));
         if (!saved.length) throw new Error('Người khác vừa sửa thuốc này. Hãy chép lại phần đã sửa rồi tải lại trang.');
+        dirty = false;
+        if (!hasContent(next)) { say('Đã lưu nháp. Thuốc chưa có nội dung chuyên môn nên chưa đưa lên web được.'); return; }
+        const reviewer = askReviewer(d, '\n(Bấm Huỷ nếu chỉ muốn lưu nháp)');
+        if (!reviewer) return;
+        try { await publish(d, saved[0].revision, reviewer); }
+        catch (error) { say(`Đã lưu nháp nhưng chưa duyệt được: ${error.message}`); }
       });
     };
     detail.querySelectorAll('.dl-body, .dl-expand, :scope > .dl-missing').forEach((x) => x.remove());
