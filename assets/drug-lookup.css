@@ -25,7 +25,7 @@
 .dl-links button{padding:9px 0;border-bottom:1px solid #e5e7eb;overflow-wrap:anywhere}
 .dl-detail{scroll-margin-top:var(--dl-top,0px);margin-top:16px;color:#1f2937;line-height:1.65;overflow-wrap:anywhere}
 .dl-head{display:grid;grid-template-columns:minmax(220px,2fr) 3fr;gap:24px;padding-bottom:20px;border-bottom:8px solid #edf0f3}
-.dl-media{display:grid;place-content:center;justify-items:center;min-height:240px;border:1px solid #e5e7eb;border-radius:12px;color:#6b7280}
+.dl-media{align-self:start;display:grid;place-content:center;justify-items:center;height:320px;border:1px solid #e5e7eb;border-radius:12px;color:#6b7280}
 .dl-pill{font-size:72px}
 .dl-title{margin:0;font-size:1.45em;line-height:1.35;color:#111827}
 .dl-active{margin:4px 0 14px;color:#2563eb}
@@ -50,7 +50,7 @@
 @media (max-width:720px){
 .dl-quick{grid-template-columns:minmax(0,1fr)}
 .dl-head,.dl-body{grid-template-columns:minmax(0,1fr)}
-.dl-media{min-height:140px}
+.dl-media{height:160px}
 .dl-nav{display:flex;overflow-x:auto;z-index:5;top:var(--dl-top,0px);padding:8px 0}
 .dl-nav button{flex:none;padding:8px 12px}
 }
@@ -79,3 +79,11 @@
 .dl-form textarea{width:100%;box-sizing:border-box;font:inherit;font-weight:400;padding:10px;border:1px solid #cbd5e1;border-radius:8px;resize:vertical}
 .drug-lookup [hidden]{display:none!important}
 .dl-alert p{margin:6px 0 0;font-weight:400;color:#7f1d1d}
+
+.dl-summary{margin:0 0 14px}
+.drug-lookup button.dl-copy{border:0;background:none;padding:0;color:#1d4ed8;cursor:pointer;text-align:left}
+.dl-lookup{display:block;color:#1d4ed8}
+.dl-facts dd{white-space:pre-line}
+.dl-disclaimer{margin:14px 0 0;padding-top:12px;border-top:1px solid #e5e7eb;color:#4b5563;font-size:.92em}
+.dl-alert{margin-bottom:14px}
+.dl-form h4{margin:8px 0 0}

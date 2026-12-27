@@ -227,13 +227,97 @@
     showList('Kết quả', visible().filter((x) => words.every((w) => x[scope].includes(w))));
   }
 
-  // [mục, tiêu đề mục, [[trường, tiêu đề]]]
+  // [mục, [[trường, tiêu đề phụ]]] – thứ tự theo cấu trúc Khoa Dược yêu cầu.
   const SECTIONS = [
-    ['Công dụng', (name) => `Công dụng của ${name}`, [['indications', 'Chỉ định'], ['icd', 'Mã ICD-10'], ['pharmacodynamics', 'Dược lực học'], ['pharmacokinetics', 'Dược động học']]],
-    ['Cách dùng', (name) => `Cách dùng ${name}`, [['standard', 'Liều dùng'], ['infusionDetails', 'Pha / truyền'], ['overdose', 'Làm gì khi dùng quá liều?'], ['missedDose', 'Làm gì khi quên 1 liều?']]],
-    ['Tác dụng phụ', () => 'Tác dụng phụ', [['adverseEffects', '']]],
-    ['Lưu ý', () => 'Lưu ý', [['contraindications', 'Chống chỉ định'], ['precautions', 'Thận trọng khi sử dụng'], ['driving', 'Khả năng lái xe và vận hành máy móc'], ['pregnancy', 'Thời kỳ mang thai'], ['lactation', 'Thời kỳ cho con bú'], ['interactions', 'Tương tác thuốc']]],
-    ['Bảo quản', () => 'Bảo quản', [['storage', '']]]];
+    ['Thành phần', []],
+    ['Chỉ định', [['indications', '']]],
+    ['Liều dùng phù hợp', [['standard', ''], ['infusionDetails', 'Pha / truyền'], ['missedDose', 'Khi quên liều'], ['overdose', 'Khi dùng quá liều']]],
+    ['Chống chỉ định', [['contraindications', '']]],
+    ['Cảnh báo và thận trọng', [['precautions', ''], ['pregnancy', 'Thời kỳ mang thai'], ['lactation', 'Thời kỳ cho con bú'], ['driving', 'Lái xe và vận hành máy móc']]],
+    ['Tác dụng phụ', [['adverseEffects', '']]],
+    ['Tương tác thuốc', [['interactions', '']]],
+    ['Cách bảo quản', [['storage', '']]]];
+  const hasContent = (content) => SECTIONS.some(([, fields]) => fields.some(([key]) => content[key]?.length));
+
+  // Bảng thông tin chung: [trường, nhãn, giá trị sẵn có trong danh mục]. Dược sĩ sửa được từng dòng.
+  const INFO = [
+    ['regNumber', 'Số đăng ký', (d) => (d.regNumbers || []).join(', ')],
+    ['pack', 'Quy cách', (d) => d.pack],
+    ['composition', 'Thành phần', (d) => (d.active && d.strength ? `${d.active} (${d.strength})` : d.active)],
+    ['category', 'Danh mục', (d) => d.group],
+    ['form', 'Dạng bào chế', (d) => d.form],
+    ['route', 'Đường dùng', (d) => d.productRoute],
+    ['prescription', 'Thuốc cần kê toa'],
+    ['manufacturer', 'Nhà sản xuất'],
+    ['country', 'Nước sản xuất'],
+    ['usedFor', 'Trường hợp dùng'],
+    ['notFor', 'Trường hợp không dùng'],
+    ['audience', 'Đối tượng sử dụng'],
+    ['shelfLife', 'Hạn sử dụng']];
+  const LOOKUP_URL = 'https://dichvucong.dav.gov.vn/congbothuoc/index';
+  const defaultOf = (d, fallback) => (fallback && fallback(d)) || '';
+
+  function infoBlock(d, content) {
+    const box = el('div', 'dl-info');
+    (content.summary || []).forEach((line) => box.append(el('p', 'dl-summary', line)));
+    const facts = el('dl', 'dl-facts');
+    INFO.forEach(([key, label, fallback]) => {
+      const value = content[key]?.join('\n') || defaultOf(d, fallback);
+      const dd = el('dd', value ? '' : 'dl-missing', value || 'Đang cập nhật');
+      if (key === 'regNumber' && value) {
+        const copy = button('dl-copy', 'Sao chép', async () => {
+          try { await navigator.clipboard.writeText(value); copy.textContent = 'Đã chép'; }
+          catch (e) { window.prompt('Chép số đăng ký:', value); }
+        });
+        const link = el('a', 'dl-lookup', 'Tra cứu số đăng ký thuốc được cấp phép');
+        link.href = LOOKUP_URL;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        dd.append(' ', copy, link);
+      }
+      if (key === 'category' && value === d.group && d.group) dd.replaceChildren(button('dl-copy', value, () => openGroup(d.group)));
+      facts.append(el('dt', '', label), dd);
+    });
+    box.append(facts, el('p', 'dl-disclaimer', 'Lưu ý: Thông tin trên trang chỉ để tham khảo. Việc sử dụng thuốc theo chỉ định của bác sĩ và tờ hướng dẫn sử dụng kèm theo thuốc.'));
+    return box;
+  }
+
+  // Mục đang đọc trên menu trái nhảy theo vị trí cuộn trang.
+  let spy = null;
+  window.addEventListener('scroll', () => spy?.(), {capture: true, passive: true});
+
+  function followScroll(body, nav, boxes) {
+    const jumps = [...nav.children];
+    let locked = 0;
+    const mark = (i) => {
+      jumps.forEach((x, n) => (n === i ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current')));
+      if (nav.scrollWidth > nav.clientWidth) nav.scrollTo({left: jumps[i].offsetLeft - nav.offsetLeft - 16});
+    };
+    let current = 0;
+    const update = () => {
+      if (!body.isConnected || !body.offsetParent) return;
+      // Đang cuộn tới mục vừa bấm thì giữ nguyên, tới khi trang dừng hẳn.
+      if (locked) { clearTimeout(locked); locked = setTimeout(() => { locked = 0; }, 160); return; }
+      const rect = body.getBoundingClientRect();
+      const base = (parseFloat(root.style.getPropertyValue('--dl-top')) || 0) + 120;
+      // Gần cuối trang, vạch đọc hạ dần vừa đủ để các mục ngắn cuối cùng vẫn được đánh dấu.
+      const page = document.scrollingElement;
+      const left = page.scrollHeight - window.innerHeight - page.scrollTop;
+      const short = Math.max(0, boxes[boxes.length - 1].getBoundingClientRect().top - left - base + 1);
+      const zone = Math.min(Math.max(0, window.innerHeight - base), left + base - rect.top);
+      const extra = zone > 0 ? short * Math.max(0, Math.min(1, 1 - left / zone)) : 0;
+      let next = 0;
+      boxes.forEach((box, i) => { if (box.getBoundingClientRect().top <= base + extra) next = i; });
+      if (next !== current) { current = next; mark(next); }
+    };
+    spy = update;
+    return (i) => {
+      clearTimeout(locked);
+      locked = setTimeout(() => { locked = 0; }, 400);
+      current = i;
+      mark(i);
+    };
+  }
 
   const toLines = (text) => text.split('\n').map((line) => line.trim()).filter(Boolean);
 
@@ -273,17 +357,13 @@
       const date = new Date(published.reviewed_at).toLocaleDateString('vi-VN');
       info.append(el('p', 'dl-verified', `✔ Đã được dược sĩ kiểm duyệt nội dung · DS. ${published.reviewer_name.replace(/^DS\.?\s*/i, '')} · ${date}`));
     }
-    const facts = el('dl', 'dl-facts');
-    [['Số đăng ký', (d.regNumbers || []).join(', ')], ['Thành phần', d.active], ['Hàm lượng', d.strength],
-      ['Đường dùng', d.productRoute], ['Quy cách', d.pack]]
-      .forEach(([k, v]) => { if (v) facts.append(el('dt', '', k), el('dd', '', v)); });
-    info.append(facts);
     if (d.highRisk) {
       const alert = el('div', 'dl-alert');
       alert.append(el('div', '', `⚠️ Thuốc nguy cơ cao (báo động đỏ) · ${d.highRisk}`),
         el('p', '', `Nguy cơ chính: ${d.riskNote}`), el('p', '', `Biện pháp kiểm soát bắt buộc: ${d.riskControl}`));
       info.append(alert);
     }
+    info.append(infoBlock(d, shown));
     head.append(media, info);
     detail.append(head);
 
@@ -320,30 +400,36 @@
     bar.append(el('h4', '', `${name} là thuốc gì?`), sizes);
     main.append(bar);
 
-    SECTIONS.forEach(([label, title, fields]) => {
-      const filled = fields.filter(([key]) => shown[key]?.length);
-      if (!filled.length) return;
+    const boxes = [];
+    let pick = () => {};
+    SECTIONS.forEach(([label, fields], i) => {
       const box = el('section', 'dl-section');
-      box.append(el('h4', '', title(name)));
+      box.append(el('h4', '', `${i + 1}. ${label}`));
+      if (!fields.length) {
+        box.append(el('p', '', d.strength ? `${d.active} – ${d.strength}` : d.active));
+      }
+      const filled = fields.filter(([key]) => shown[key]?.length);
       filled.forEach(([key, heading]) => {
         if (heading) box.append(el('h5', '', heading));
         shown[key].forEach((line) => box.append(el('p', '', line)));
       });
+      if (fields.length && !filled.length) box.append(el('p', 'dl-missing', 'Đang cập nhật.'));
       const jump = button('', label, () => {
-        nav.querySelectorAll('button').forEach((x) => x.removeAttribute('aria-current'));
-        jump.setAttribute('aria-current', 'true');
         setOpen(true);
+        pick(i);
         box.scrollIntoView({behavior: 'smooth', block: 'start'});
       });
       if (!nav.children.length) jump.setAttribute('aria-current', 'true');
       nav.append(jump);
       main.append(box);
+      boxes.push(box);
     });
 
-    if (nav.children.length) {
+    if (hasContent(shown)) {
       body.append(nav, main);
       detail.append(body, more);
       setOpen(false);
+      pick = followScroll(body, nav, boxes);
     } else detail.append(el('p', 'dl-missing', 'Nội dung đang chờ dược sĩ kiểm duyệt.'));
     if (scroll) detail.scrollIntoView({behavior: 'smooth', block: 'start'});
   }
@@ -366,7 +452,7 @@
     };
     actions.append(button('dl-act', '✏️ Chỉnh sửa nội dung', () => edit(d, draft, published, box, run)));
     if (pending) actions.append(button('dl-act dl-primary', '✔ Duyệt và đưa lên web', () => {
-      if (!SECTIONS.some(([, , fields]) => fields.some(([key]) => draft.content[key]?.length))) { say('Bản nháp chưa có nội dung.'); return; }
+      if (!hasContent(draft.content)) { say('Bản nháp chưa có nội dung.'); return; }
       const reviewer = window.prompt(`Bạn xác nhận đã đọc và đối chiếu toàn bộ nội dung của ${(d.brands || []).join(', ')}.\nNhập họ tên dược sĩ kiểm duyệt:`, auth.profile.full_name || '');
       if (!reviewer || reviewer.trim().length < 2) return;
       run(async () => check(await auth.client.rpc('publish_drug_content', {p_drug_id: d.id, p_revision: draft.revision, p_reviewer: reviewer.trim()})));
@@ -382,16 +468,23 @@
     const content = draft?.content || published?.content || {};
     const form = el('form', 'dl-form');
     const areas = [];
-    SECTIONS.forEach(([label, , fields]) => fields.forEach(([key, heading]) => {
-      const wrap = el('label', '', heading ? `${label} – ${heading}` : label);
+    const field = (key, label, fallback = '') => {
+      const wrap = el('label', '', label);
       const area = el('textarea');
-      area.value = (content[key] || []).join('\n');
-      area.rows = Math.min(10, Math.max(2, Math.ceil(area.value.length / 90) + (content[key]?.length || 0) - 1));
+      area.name = key;
+      area.value = content[key]?.join('\n') || fallback;
+      const lines = area.value.split('\n').length;
+      area.rows = Math.min(10, Math.max(fallback || key !== 'summary' ? 1 : 3, Math.ceil(area.value.length / 90) + lines - 1));
       area.oninput = () => { dirty = true; };
       wrap.append(area);
       form.append(wrap);
-      areas.push([key, area]);
-    }));
+      areas.push([key, area, fallback]);
+    };
+    form.append(el('h4', '', 'Thông tin chung'));
+    field('summary', 'Đoạn giới thiệu');
+    INFO.forEach(([key, label, fallback]) => field(key, label, defaultOf(d, fallback)));
+    form.append(el('h4', '', 'Nội dung chuyên môn'));
+    SECTIONS.forEach(([label, fields]) => fields.forEach(([key, heading]) => field(key, heading ? `${label} – ${heading}` : label)));
     const actions = el('div', 'dl-actions');
     const save = el('button', 'dl-act dl-primary', 'Lưu bản nháp');
     save.type = 'submit';
@@ -400,7 +493,11 @@
     form.onsubmit = (event) => {
       event.preventDefault();
       const next = {...content};
-      areas.forEach(([key, area]) => { const lines = toLines(area.value); if (lines.length) next[key] = lines; else delete next[key]; });
+      // Dòng trùng với danh mục thì không lưu riêng, để còn cập nhật theo danh mục.
+      areas.forEach(([key, area, fallback]) => {
+        const lines = toLines(area.value);
+        if (lines.length && lines.join('\n') !== fallback) next[key] = lines; else delete next[key];
+      });
       run(async () => {
         const table = auth.client.from(DRAFTS);
         const saved = check(await (draft
