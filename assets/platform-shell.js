@@ -70,8 +70,8 @@
     sources: {styles: [], scripts: []},
     'thong-tin-thuoc': PHARMACY_LIBRARY,
     'huong-dan-su-dung': {
-      styles: [...PHARMACY_LIBRARY.styles, 'assets/drug-lookup.css?v=20261227j'],
-      scripts: [...PHARMACY_LIBRARY.scripts, 'assets/drug-catalog.js?v=20261227j', 'assets/drug-lookup.js?v=20261227j']
+      styles: [...PHARMACY_LIBRARY.styles, 'assets/drug-lookup.css?v=20261227k'],
+      scripts: [...PHARMACY_LIBRARY.scripts, 'assets/drug-catalog.js?v=20261227k', 'assets/drug-lookup.js?v=20261227k']
     },
     'cap-cuu-phan-ve': {
       styles: [],

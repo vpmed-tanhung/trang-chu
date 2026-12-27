@@ -307,6 +307,8 @@
     let current = 0;
     const update = () => {
       if (!body.isConnected || !body.offsetParent) return;
+      // Đang thu gọn thì menu đứng yên ở mục đầu; chỉ chạy theo khi đã bấm “Xem thêm”.
+      if (body.classList.contains('dl-closed')) { if (current !== 0) { current = 0; mark(0); } return; }
       // Đang cuộn tới mục vừa bấm thì giữ nguyên, tới khi trang dừng hẳn.
       if (locked) { clearTimeout(locked); locked = setTimeout(() => { locked = 0; }, 160); return; }
       const rect = body.getBoundingClientRect();
@@ -436,6 +438,7 @@
     const more = button('dl-expand', '', () => {
       const open = body.classList.contains('dl-closed');
       setOpen(open);
+      spy?.();
       if (!open) body.scrollIntoView({block: 'start'});
     });
     const setOpen = (open) => {
