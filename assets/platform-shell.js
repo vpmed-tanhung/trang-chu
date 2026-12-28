@@ -71,7 +71,7 @@
     'thong-tin-thuoc': PHARMACY_LIBRARY,
     'huong-dan-su-dung': {
       styles: [...PHARMACY_LIBRARY.styles, 'assets/drug-lookup.css?v=20261227l'],
-      scripts: [...PHARMACY_LIBRARY.scripts, 'assets/drug-catalog.js?v=20261228-actrapid', 'assets/drug-lookup.js?v=20261227l']
+      scripts: [...PHARMACY_LIBRARY.scripts, 'assets/drug-catalog.js?v=20261228-actrapid', 'assets/drug-lookup.js?v=20261228-tieu-de']
     },
     'cap-cuu-phan-ve': {
       styles: [],
