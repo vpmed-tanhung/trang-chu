@@ -36,7 +36,7 @@ assert.ok((W.VPMED_INTERACTIONS || []).every((x) => x.level === 'Chống chỉ �
 assert.strictEqual((W.VPMED_DRUGS || []).length, 34, 'phai co 34 ho so thuoc');
 assert.strictEqual((W.VPMED_STOCK_PEDIATRIC.drugs || []).length, 16, 'phai co 16 thuoc nhi');
 assert.strictEqual((W.VPMED_NELSON || []).length, 100, 'phai co 100 phac do Nelson');
-assert.strictEqual((W.VPMED_INJECTABLES_SLIM || []).length, 149, 'phai co 149 muc tiem');
+assert.strictEqual((W.VPMED_INJECTABLES_SLIM || []).length, 147, 'phai co 147 muc tiem');
 
 // 2) Khop cap tuong tac CCD (khong backend)
 const ix = W.VPMED_INTERACTIONS;

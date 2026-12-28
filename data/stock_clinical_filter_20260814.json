@@ -6,11 +6,11 @@
     "sourcePolicy": "Chỉ hiển thị liều Nhi có nguồn tính liều trực tiếp và đối chiếu đúng thuốc trong danh mục kho. Chi tiết pha/bảo quản chỉ hiển thị khi có nguồn đúng chế phẩm đã kiểm chứng.",
     "counts": {
       "inventoryRows": 406,
-      "uniqueProducts": 308,
-      "injectableProducts": 149,
+      "uniqueProducts": 306,
+      "injectableProducts": 147,
       "injectableExact": 5,
       "injectableActiveReference": 9,
-      "injectablePending": 135,
+      "injectablePending": 133,
       "pediatricActives": 16,
       "pediatricStockProducts": 26
     }
@@ -3376,38 +3376,6 @@
       "packs": [],
       "expiries": [
         "18/08/2028"
-      ],
-      "status": "pending",
-      "statusLabel": "Chờ duyệt nguồn đích",
-      "sources": []
-    },
-    {
-      "code": "TD30-003775",
-      "name": "Ostenil",
-      "active": "Thiết bị y tế",
-      "route": "Tiêm",
-      "strength": "20mg/2ml",
-      "packs": [
-        "Hộp 1 ống tiêm"
-      ],
-      "expiries": [
-        "30/03/2027"
-      ],
-      "status": "pending",
-      "statusLabel": "Chờ duyệt nguồn đích",
-      "sources": []
-    },
-    {
-      "code": "TD30-003776",
-      "name": "Ostenil Plus",
-      "active": "Thiết bị y tế",
-      "route": "Tiêm",
-      "strength": "40mg/2ml",
-      "packs": [
-        "Hộp 1 bơm"
-      ],
-      "expiries": [
-        "30/05/2028"
       ],
       "status": "pending",
       "statusLabel": "Chờ duyệt nguồn đích",

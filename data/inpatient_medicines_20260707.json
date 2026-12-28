@@ -3051,36 +3051,6 @@
     "lotCount": 2
   },
   {
-    "code": "DUNG001",
-    "name": "Dung dịch vệ sinh phụ nữ Crevil",
-    "active": "Cúc la mã, lá xô thơm,",
-    "pack": "",
-    "route": "Dùng ngoài",
-    "routeBHYT": "",
-    "regNumber": "189776/22/CBMP-QLD",
-    "concentration": "",
-    "strength": "",
-    "manufacturer": "Crevil",
-    "country": "Đức",
-    "unit": "Chai",
-    "dosageForm": "",
-    "category": "Thuốc nội trú khác",
-    "note": "",
-    "ids": [
-      "27595"
-    ],
-    "lots": [
-      {
-        "idThuoc": "27595",
-        "lot": "530942025",
-        "expiry": "30/05/2028"
-      }
-    ],
-    "expiry": "30/05/2028",
-    "id": 95,
-    "lotCount": 1
-  },
-  {
     "code": "TD30-003717",
     "name": "Duphaston 10mg",
     "active": "Dydrogesteron",
@@ -3108,36 +3078,6 @@
     ],
     "expiry": "30/06/2030",
     "id": 96,
-    "lotCount": 1
-  },
-  {
-    "code": "TD30-003721",
-    "name": "Easylax",
-    "active": "Thiết bị y tế",
-    "pack": "Hộp 6 tuýp",
-    "route": "Thụt hậu môn - trực tràng",
-    "routeBHYT": "",
-    "regNumber": "190000999/PCBA-HN",
-    "concentration": "",
-    "strength": "9g",
-    "manufacturer": "",
-    "country": "",
-    "unit": "Tuýp",
-    "dosageForm": "",
-    "category": "Thuốc nội trú khác",
-    "note": "",
-    "ids": [
-      "20543"
-    ],
-    "lots": [
-      {
-        "idThuoc": "20543",
-        "lot": "MD3024",
-        "expiry": "01/12/2027"
-      }
-    ],
-    "expiry": "01/12/2027",
-    "id": 97,
     "lotCount": 1
   },
   {
@@ -4795,36 +4735,6 @@
     ],
     "expiry": "01/04/2028",
     "id": 148,
-    "lotCount": 1
-  },
-  {
-    "code": "TD01-000012",
-    "name": "Lafocain spray",
-    "active": "Thiết bị y tế",
-    "pack": "hộp 1 lọ",
-    "route": "Phun mù",
-    "routeBHYT": "",
-    "regNumber": "240001029/PCBB-HN",
-    "concentration": "",
-    "strength": "10%/20ml",
-    "manufacturer": "công ty cpdp CPC1 Hà Nội",
-    "country": "Việt Nam",
-    "unit": "Lọ",
-    "dosageForm": "",
-    "category": "Thuốc nội trú khác",
-    "note": "",
-    "ids": [
-      "20599"
-    ],
-    "lots": [
-      {
-        "idThuoc": "20599",
-        "lot": "021124",
-        "expiry": "26/08/2027"
-      }
-    ],
-    "expiry": "26/08/2027",
-    "id": 149,
     "lotCount": 1
   },
   {
@@ -6713,37 +6623,6 @@
     "lotCount": 1
   },
   {
-    "code": "TD30-002854",
-    "name": "Nước cất tiệt trùng",
-    "active": "Nước cất tiệt trùng",
-    "pack": "",
-    "route": "Dùng ngoài",
-    "routeBHYT": "3.05",
-    "regNumber": "",
-    "concentration": "",
-    "strength": "",
-    "manufacturer": "",
-    "country": "",
-    "unit": "Lít",
-    "dosageForm": "",
-    "category": "Thuốc nội trú khác",
-    "note": "",
-    "ids": [
-      "31281",
-      "37143"
-    ],
-    "lots": [
-      {
-        "idThuoc": "31281",
-        "lot": "264008",
-        "expiry": "03/04/2029"
-      }
-    ],
-    "expiry": "03/04/2029",
-    "id": 207,
-    "lotCount": 1
-  },
-  {
     "code": "TD30-003296",
     "name": "Nước Oxy già 3%",
     "active": "Nước oxy già",
@@ -7024,66 +6903,6 @@
     ],
     "expiry": "02/12/2028",
     "id": 216,
-    "lotCount": 1
-  },
-  {
-    "code": "TD30-003775",
-    "name": "Ostenil",
-    "active": "Thiết bị y tế",
-    "pack": "Hộp 1 ống tiêm",
-    "route": "Tiêm",
-    "routeBHYT": "",
-    "regNumber": "15685NK/BYT-TB-CT",
-    "concentration": "",
-    "strength": "20mg/2ml",
-    "manufacturer": "",
-    "country": "",
-    "unit": "Hộp",
-    "dosageForm": "",
-    "category": "Thuốc nội trú khác",
-    "note": "",
-    "ids": [
-      "20678"
-    ],
-    "lots": [
-      {
-        "idThuoc": "20678",
-        "lot": "XD1567AAA",
-        "expiry": "30/03/2027"
-      }
-    ],
-    "expiry": "30/03/2027",
-    "id": 217,
-    "lotCount": 1
-  },
-  {
-    "code": "TD30-003776",
-    "name": "Ostenil Plus",
-    "active": "Thiết bị y tế",
-    "pack": "Hộp 1 bơm",
-    "route": "Tiêm",
-    "routeBHYT": "",
-    "regNumber": "14545NK/BYT-TB-CT",
-    "concentration": "",
-    "strength": "40mg/2ml",
-    "manufacturer": "",
-    "country": "",
-    "unit": "Hộp",
-    "dosageForm": "",
-    "category": "Thuốc nội trú khác",
-    "note": "",
-    "ids": [
-      "28873"
-    ],
-    "lots": [
-      {
-        "idThuoc": "28873",
-        "lot": "YF1836AAA",
-        "expiry": "30/05/2028"
-      }
-    ],
-    "expiry": "30/05/2028",
-    "id": 218,
     "lotCount": 1
   },
   {
@@ -8213,66 +8032,6 @@
     ]
   },
   {
-    "code": "SUAE002",
-    "name": "Sữa Enfamil A+Lactofrbe",
-    "active": "",
-    "pack": "",
-    "route": "Uống",
-    "routeBHYT": "",
-    "regNumber": "",
-    "concentration": "",
-    "strength": "400 GAM",
-    "manufacturer": "Mead.Johnson.Nutrition",
-    "country": "Tháiland",
-    "unit": "Hộp",
-    "dosageForm": "",
-    "category": "Thuốc nội trú khác",
-    "note": "",
-    "ids": [
-      "24269"
-    ],
-    "lots": [
-      {
-        "idThuoc": "24269",
-        "lot": "HL4L4P3C",
-        "expiry": "04/11/2026"
-      }
-    ],
-    "expiry": "04/11/2026",
-    "id": 253,
-    "lotCount": 1
-  },
-  {
-    "code": "SUAE001",
-    "name": "Sữa Enfamil A+Premature",
-    "active": "",
-    "pack": "",
-    "route": "Uống",
-    "routeBHYT": "",
-    "regNumber": "",
-    "concentration": "",
-    "strength": "400g",
-    "manufacturer": "Mead Johnson Nutrition",
-    "country": "Thái Lan",
-    "unit": "Hộp",
-    "dosageForm": "",
-    "category": "Thuốc nội trú khác",
-    "note": "",
-    "ids": [
-      "24270"
-    ],
-    "lots": [
-      {
-        "idThuoc": "24270",
-        "lot": "TJ4M3A1D",
-        "expiry": "03/12/2026"
-      }
-    ],
-    "expiry": "03/12/2026",
-    "id": 254,
-    "lotCount": 1
-  },
-  {
     "code": "SUPR001",
     "name": "Suprane DV-26",
     "active": "Desflurane",
@@ -8674,104 +8433,6 @@
     "lotCount": 1
   },
   {
-    "code": "TPDD001",
-    "name": "TPDD Fomeal Basic Soup",
-    "active": "18 acid amin",
-    "pack": "thùng 30 hộp",
-    "route": "Uống",
-    "routeBHYT": "",
-    "regNumber": "35/OGL/2020",
-    "concentration": "",
-    "strength": "250ml",
-    "manufacturer": "Chi nhánh công ty TNHH khoa học dinh dưỡng Orgalife",
-    "country": "Việt Nam",
-    "unit": "Hộp",
-    "dosageForm": "",
-    "category": "Dịch truyền - điện giải - dinh dưỡng",
-    "note": "",
-    "ids": [
-      "28394",
-      "28393",
-      "37570"
-    ],
-    "lots": [
-      {
-        "idThuoc": "28394",
-        "lot": "2512011",
-        "expiry": "23/12/2026"
-      },
-      {
-        "idThuoc": "28393",
-        "lot": "2512002",
-        "expiry": "05/12/2026"
-      }
-    ],
-    "expiry": "23/12/2026",
-    "id": 267,
-    "lotCount": 2
-  },
-  {
-    "code": "TPDD002",
-    "name": "TPDD Fomeal Peptides",
-    "active": "",
-    "pack": "",
-    "route": "Uống",
-    "routeBHYT": "",
-    "regNumber": "",
-    "concentration": "",
-    "strength": "250ml",
-    "manufacturer": "",
-    "country": "",
-    "unit": "Hộp",
-    "dosageForm": "",
-    "category": "Thuốc nội trú khác",
-    "note": "",
-    "ids": [
-      "31205",
-      "37569"
-    ],
-    "lots": [
-      {
-        "idThuoc": "31205",
-        "lot": "2601013",
-        "expiry": "30/01/2027"
-      }
-    ],
-    "expiry": "30/01/2027",
-    "id": 268,
-    "lotCount": 1
-  },
-  {
-    "code": "TPDD003",
-    "name": "TPDD Leisure preop",
-    "active": "",
-    "pack": "",
-    "route": "Uống",
-    "routeBHYT": "",
-    "regNumber": "",
-    "concentration": "",
-    "strength": "200ml",
-    "manufacturer": "",
-    "country": "",
-    "unit": "Hộp",
-    "dosageForm": "",
-    "category": "Thuốc nội trú khác",
-    "note": "",
-    "ids": [
-      "31206"
-    ],
-    "lots": [
-      {
-        "idThuoc": "31206",
-        "lot": "2603005",
-        "expiry": "12/03/2027"
-      }
-    ],
-    "expiry": "12/03/2027",
-    "id": 269,
-    "lotCount": 1
-  },
-  {
     "code": "TRIP001",
     "name": "TRIPLIXAM 5mg/1.25mg/5mg TTKN-25",
     "active": "Perindopril (dưới dạng Perindopril Arginine 5mg) 3,395mg+ Indapamide 1,25mg +Amlodipine (dưới dạng Amlodipine besylate) 5mg",
@@ -8836,43 +8497,6 @@
     "expiry": "26/09/2027",
     "id": 271,
     "lotCount": 1
-  },
-  {
-    "code": "TD30-003513",
-    "name": "Đường Glucose",
-    "active": "Thực phẩm bảo vệ sức khỏe",
-    "pack": "gói 82g",
-    "route": "Uống",
-    "routeBHYT": "",
-    "regNumber": "01/CTLL/2021",
-    "concentration": "",
-    "strength": "500mg",
-    "manufacturer": "",
-    "country": "",
-    "unit": "Gói",
-    "dosageForm": "",
-    "category": "Dịch truyền - điện giải - dinh dưỡng",
-    "note": "",
-    "ids": [
-      "30226",
-      "33101",
-      "34718"
-    ],
-    "lots": [
-      {
-        "idThuoc": "30226",
-        "lot": "40326",
-        "expiry": "03/03/2029"
-      },
-      {
-        "idThuoc": "33101",
-        "lot": "40326",
-        "expiry": "03/03/2029"
-      }
-    ],
-    "expiry": "03/03/2029",
-    "id": 272,
-    "lotCount": 2
   },
   {
     "code": "TD30-003566",
@@ -10532,36 +10156,6 @@
     ],
     "expiry": "",
     "id": 324,
-    "lotCount": 1,
-    "stockOnly": true
-  },
-  {
-    "code": "CARB001",
-    "name": "Carbogo (than hoạt)",
-    "active": "",
-    "pack": "",
-    "route": "Uống",
-    "routeBHYT": "",
-    "regNumber": "",
-    "concentration": "",
-    "strength": "300mg",
-    "manufacturer": "",
-    "country": "",
-    "unit": "",
-    "dosageForm": "",
-    "category": "Chưa phân nhóm",
-    "note": "",
-    "ids": [
-      "33856"
-    ],
-    "lots": [
-      {
-        "idThuoc": "33856",
-        "expiry": ""
-      }
-    ],
-    "expiry": "",
-    "id": 325,
     "lotCount": 1,
     "stockOnly": true
   },
