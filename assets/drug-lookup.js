@@ -255,7 +255,6 @@
     ['manufacturer', 'Nhà sản xuất'],
     ['country', 'Nước sản xuất'],
     ['shelfLife', 'Hạn sử dụng']];
-  const headingOf = (d) => `${(d.brands || []).join(', ')} là thuốc gì?`;
   // Danh mục chọn được: nhóm thuốc còn thiếu trong dữ liệu và các loại sản phẩm không phải thuốc.
   const EXTRA_GROUPS = ['Ký sinh trùng – chống lao', 'Vắc xin – sinh phẩm'];
   const FOOD_GROUPS = ['Thực phẩm bảo vệ sức khỏe', 'Thực phẩm bổ sung', 'Thực phẩm dinh dưỡng y học',
@@ -462,7 +461,7 @@
       sizeButtons.forEach((item, i) => item.setAttribute('aria-pressed', String((i === 1) === big)));
     };
     setSize(large);
-    bar.append(el('h4', '', shown.heading?.join(' ') || headingOf(d)), sizes);
+    bar.append(sizes);
     main.append(bar);
 
     const boxes = [];
@@ -607,7 +606,6 @@
     form.append(el('h4', '', 'Tiêu đề'));
     field('title', 'Tên thuốc – hàm lượng', titleOf(d));
     field('subtitle', 'Dòng hoạt chất dưới tiêu đề', d.active);
-    field('heading', 'Tiêu đề phần nội dung', headingOf(d));
     form.append(el('h4', '', 'Thông tin chung'));
     field('summary', 'Đoạn giới thiệu');
     INFO.filter(([key]) => key !== 'composition').forEach(([key, label, fallback]) => field(key, label, defaultOf(d, fallback)));
