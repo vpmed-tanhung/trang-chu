@@ -19,7 +19,8 @@
 
   function build(node, out) {
     if (node.nodeType === 3) {
-      const text = node.nodeValue.replace(/[\r\n\t ]+/g, ' ');
+      // Gạch đầu dòng đi liền với chữ phía sau, không để riêng một dòng.
+      const text = node.nodeValue.replace(/[\r\n\t ]+/g, ' ').replace(/^( ?[-–•+]) (?=\S)/, '$1\u00a0');
       if (text.trim() || !/^(TABLE|TBODY|THEAD|TFOOT|TR|UL|OL)$/.test(node.parentNode.nodeName)) out.append(text);
       return;
     }
@@ -164,6 +165,8 @@
     const area = document.createElement('div');
     area.className = 'dl-rich';
     area.contentEditable = 'true';
+    // Bộ kiểm chính tả của trình duyệt không hiểu tiếng Việt, gạch đỏ làm khó đọc.
+    area.spellcheck = false;
     area.setAttribute('role', 'textbox');
     area.setAttribute('aria-multiline', 'true');
     area.setAttribute('aria-label', label);

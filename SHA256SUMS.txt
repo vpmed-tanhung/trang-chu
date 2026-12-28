@@ -360,9 +360,9 @@ eb1bc62d6c440cfc949fd26ea807804d375d98e760b0845f3f61ccfb3e73bd6b  ./assets/docum
 3e324711d5befa68b4db1715a9ed18a62548fb6e94ce584413e52b7bf832d3ff  ./assets/documents/thong-tin-thuoc/thuốc bổ phế trị ho.pdf
 267a758c31bb0a5291106b0b72bb3c4cb326e162c5a74bb4ad6519bf80f33065  ./assets/dose_24h_summary.js
 2c12f31552c755771b57ba7e9bec3974a0f876bc5dd43a114391fad8b4bf291e  ./assets/drug-catalog.js
-87a3e051bba4a45012bd25cbba3ca2e16985459012517428a50bde9d3bdcdd84  ./assets/drug-lookup.css
+fae1a0fa68662a552bcc496f981b2ebde461d49bd733ffa4a3053af2c9020862  ./assets/drug-lookup.css
 152d7f78080e8084246b0dad313d1d50d36abb7725b5643c7e718a5f5fd9a8bd  ./assets/drug-lookup.js
-75d8d9269cdb374fbb15595700fddf48c8f6f0818a362cb01da580332c5a0469  ./assets/drug-richtext.js
+d142ae8bda0ec1c4c4520cf75444f05482e56ebd572cad74483690c110892f95  ./assets/drug-richtext.js
 bb5b1b4c5bd3d00dfe9c37238eff3d417621ada49a07036e6b63ea4e0ca41428  ./assets/drug_profiles_305_vpmed_20260710.js
 80300eb658f2ec5f1f680cec13d348b6daf16276e11c96224c2a5ba948eb0a97  ./assets/favicon-vpmed.png
 ecf8a1ac23379bcd9d995db08c21b4c1f81a982dfa4b95a8ae09e76761a0d0cb  ./assets/hepatotoxicity.css
@@ -443,7 +443,7 @@ ab7b200315356a6c80fff94e83923074ec4be171e04139f784e788036e73f181  ./assets/pharm
 b710f1d62bea10c5174530ce571d5817026c99c130ce5bf7cef473dfc70dd039  ./assets/pharmacy-library.js
 a09627f5c7708cc805ad3b747001d24d753baa0f76f342eb5c96b1102193a1b2  ./assets/pharmacy-pdf.js
 2ead7c6d77b2cfed7f41e6b2cb2e09cedbed5236d2da151243eed803b36fbc85  ./assets/platform-shell.css
-efc0b67791ad94a91e5470867090a417d41b428630d5cf91bd441a11c660ba1d  ./assets/platform-shell.js
+f0cd37b7b668e11468951acde3d5e27fe396ba697341d48730edb520c7d8e63a  ./assets/platform-shell.js
 b5d2db7f2c38117d93dcaf3b46503f15e8cb64040b56e0befb0f19b811b8c1f2  ./assets/pregnancy_lactation.css
 cff80c0b6cdcbc9e826ffb92502b0e16ba52d4f6089793c69699529ada91f4ae  ./assets/pregnancy_lactation.js
 cf441ed133ed12b4f44737cc6b6856f36a61d97222b91f24f99f2ac28ec61596  ./assets/prescription-check.css
@@ -555,7 +555,7 @@ c53528b3da67e49477e5401a465718d2aa5f76a931e2d052475aecb17c9ebfa7  ./docs/reports
 3150405e7f91b32cd598cc8fd3191a88eb2e97c5441b57bbc48112a4702e07b4  ./dose.html
 9ee299eb0ba77dd348f4793822ef596453210d253f7516235d6ffe4dc20b1758  ./evaluation-embed.js
 5b356097c0bc1dbca273312837d9e56b200705da2b364094f3f05e47fc3ae2b4  ./huong-dan-su-dung.html
-6134960a1b695e69d944b99a20feb5c5681d06a24082f3faf4841b21a483555c  ./index.html
+f1e9e3f3751a3263f4bf6e57599267ca4acea6feff38f352fd865e0d8e6c8c78  ./index.html
 a65042448aeaa469cd78fcc97088d6d9151166d862f9537ffdaa6f309408102f  ./interactions.html
 8c0b2aad25afc5dad70e0b31aeda1be03a0c68e875ba820dcbc3e40fa1059bf4  ./manifest.json
 2a8ca709a30ab9dd5276a00c259dad2b2ff90e43cf2b77a0695c6efa3a2e6c54  ./medical-ui-v2.css
@@ -624,7 +624,7 @@ a02968e3bf3e6d5ba06dcf96275e88580b751694df6af6cfaaf8a8765614d3c0  ./supabase/tho
 58d343bf499573957a704b6678b1699ab44c28c61d403fa045f8fea812810c7a  ./supabase/thu_vien_tai_lieu_duoc.sql
 3c102cafc778527b83798f339204dd0465d2f5b87462a748b0cccd4029a3660a  ./supabase/toi_uu_rls.sql
 195051ed7cad01a94222267ff7ef17a8509c6aadfc156ca2da898d137873864a  ./supabase/trang_chu_va_quyen_bien_tap_khoa_duoc.sql
-f3d0baae2c30811c3188cb277135a60224e41fd1f70c131dec16770c4939e0c3  ./sw.js
+ef199f908edb287b60e52fa78910bce82315cd9aa49ba748599d651411c68a53  ./sw.js
 789479ab729d451988473c6a0a0db344001c8ff285a8ce6014bd1944be466afb  ./tai-khoan.html
 75975e81a47dce783c99a408046bbd3550b0ec97003c687b982438fe80079f42  ./tests/legacy-sep2026/README.md
 8cceb8f01b3fb85894a7a79c50eb0181d68b62e9773c38d1aa564ce0ff20e40c  ./tests/legacy-sep2026/test_global_auth_access.js
