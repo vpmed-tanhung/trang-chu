@@ -93,3 +93,27 @@
 .drug-lookup .dl-form textarea{overflow:hidden;min-height:0;line-height:1.5}
 .dl-form h4{font-size:1.15em;color:#111827;margin:14px 0 0}
 .drug-lookup .dl-form select{width:100%;font:inherit;font-weight:400;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff}
+
+/* Soạn thảo và hiển thị nội dung có định dạng */
+.dl-field{display:grid;gap:4px;font-weight:700}
+.dl-rich{font-weight:400;min-height:2.6em;padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#111827;line-height:1.6;overflow-x:auto;overflow-wrap:anywhere}
+.dl-rich:focus{outline:2px solid #1d4ed8;outline-offset:1px}
+.dl-toolbar{position:sticky;top:var(--dl-top,0px);z-index:5;display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:10px}
+.dl-tool-group{display:flex;flex-wrap:wrap;gap:2px}
+.drug-lookup .dl-toolbar button,.drug-lookup .dl-toolbar select{min-height:34px;margin:0;padding:4px 9px;font:inherit;font-size:13px;font-weight:600;line-height:1.2;color:#111827;background:#fff;border:1px solid #cbd5e1;border-radius:6px;cursor:pointer;width:auto}
+.drug-lookup .dl-toolbar button:hover{background:#dbeafe}
+.dl-toolbar .dl-b{font-weight:800}
+.dl-toolbar .dl-i{font-style:italic}
+.drug-lookup .dl-toolbar .dl-u{text-decoration:underline}
+.drug-lookup .dl-toolbar .dl-s{text-decoration:line-through}
+.dl-rich p,.dl-rich-view p{margin:0 0 6px}
+.dl-rich ul,.dl-rich-view ul{list-style:disc;margin:0 0 8px;padding-left:24px}
+.dl-rich ol,.dl-rich-view ol{list-style:decimal;margin:0 0 8px;padding-left:24px}
+.dl-rich li,.dl-rich-view li{display:list-item;margin:0 0 4px}
+.dl-rich blockquote,.dl-rich-view blockquote{margin:0 0 6px 28px;padding:0;border:0}
+.dl-rich h6,.dl-rich-view h6{margin:8px 0 4px;font-size:1.05em;font-weight:700;color:#111827}
+.dl-rich-view{overflow-x:auto;overflow-wrap:anywhere}
+.dl-rich table,.dl-rich-view table{border-collapse:collapse;margin:4px 0 10px;min-width:60%}
+.dl-rich td,.dl-rich th,.dl-rich-view td,.dl-rich-view th{border:1px solid #94a3b8;padding:6px 8px;vertical-align:top;min-width:48px}
+.dl-rich th,.dl-rich-view th{background:#eff6ff;font-weight:700}
+@media (max-width:700px){.dl-toolbar{flex-wrap:nowrap;overflow-x:auto}.dl-tool-group{flex-wrap:nowrap;flex:none}.drug-lookup .dl-toolbar button,.drug-lookup .dl-toolbar select{white-space:nowrap}}

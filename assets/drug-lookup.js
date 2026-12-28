@@ -3,6 +3,7 @@
   'use strict';
   const view = document.getElementById('view-huong-dan-su-dung');
   const drugs = window.VPMED_DRUG_CATALOG;
+  const rich = window.VPMED_RICH;
   if (!view || !Array.isArray(drugs) || view.querySelector('.drug-lookup')) return;
 
   const fold = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
@@ -284,7 +285,11 @@
 
   function infoBlock(d, content) {
     const box = el('div', 'dl-info');
-    tidy(content.summary || []).forEach((line) => box.append(el('p', 'dl-summary', line)));
+    if (rich.isRich(content.summary)) {
+      const summary = rich.render(content.summary);
+      summary.classList.add('dl-summary');
+      box.append(summary);
+    } else tidy(content.summary || []).forEach((line) => box.append(el('p', 'dl-summary', line)));
     const facts = el('dl', 'dl-facts');
     INFO.forEach(([key, label, fallback]) => {
       const value = content[key]?.join('\n') || defaultOf(d, fallback);
@@ -494,7 +499,8 @@
       const filled = fields.filter(([key]) => shown[key]?.length);
       filled.forEach(([key, heading]) => {
         if (heading) box.append(el('h5', '', heading));
-        tidy(shown[key]).forEach((line) => box.append(el('p', '', line)));
+        if (rich.isRich(shown[key])) box.append(rich.render(shown[key]));
+        else tidy(shown[key]).forEach((line) => box.append(el('p', '', line)));
       });
       if (fields.length && !filled.length) box.append(el('p', 'dl-missing', 'Đang cập nhật.'));
       const jump = button('', label, () => {
@@ -576,26 +582,26 @@
       });
       return select;
     };
+    const touch = () => { dirty = true; };
     const field = (key, label, fallback = '', title = label) => {
+      // Phần nội dung chuyên môn soạn như Word; các ô thông tin ngắn giữ ô chữ thường.
+      if (isProse(key)) {
+        const wrap = el('div', 'dl-field', label);
+        const value = content[key] || [];
+        const area = rich.editor(rich.isRich(value) ? value : tidy(value), title, tidy, touch);
+        wrap.append(area);
+        form.append(wrap);
+        areas.push([key, area, fallback]);
+        return;
+      }
       const wrap = el('label', '', label);
-      const chosen = (isProse(key) ? tidy(content[key] || []) : content[key] || []).join('\n') || fallback;
+      const chosen = (content[key] || []).join('\n') || fallback;
       const area = key === 'category' ? groupList(chosen) : el('textarea');
       area.name = key;
       area.setAttribute('aria-label', title);
       area.value = chosen;
       if (area.tagName === 'TEXTAREA') area.rows = 1;
       area.oninput = () => { dirty = true; grow(area); };
-      if (isProse(key)) area.onpaste = (event) => {
-        const text = event.clipboardData?.getData('text/plain');
-        if (!text) return;
-        event.preventDefault();
-        const clean = tidy(text.split(/\r?\n/)).join('\n');
-        // insertText giữ được Ctrl+Z.
-        if (!document.execCommand('insertText', false, clean)) {
-          area.setRangeText(clean, area.selectionStart, area.selectionEnd, 'end');
-          area.oninput();
-        }
-      };
       wrap.append(area);
       form.append(wrap);
       areas.push([key, area, fallback]);
@@ -641,18 +647,19 @@
     const save = el('button', 'dl-act dl-primary', 'Lưu bản nháp');
     save.type = 'submit';
     actions.append(save, button('dl-act', 'Huỷ', () => { if (leave()) show(d, false); }));
-    form.append(el('small', '', 'Mỗi dòng là một đoạn. Lưu nháp chưa thay đổi nội dung người dùng đang xem; xem lại rồi bấm “Duyệt và đưa lên web”.'), actions);
+    form.append(el('small', '', 'Bôi đen chữ rồi bấm nút trên thanh công cụ. Lưu nháp chưa thay đổi nội dung người dùng đang xem; xem lại rồi bấm “Duyệt và đưa lên web”.'), actions);
     form.onsubmit = (event) => {
       event.preventDefault();
       const next = {...content};
       // Dòng trùng với danh mục thì không lưu riêng, để còn cập nhật theo danh mục.
       areas.forEach(([key, area, fallback]) => {
-        const lines = toLines(area.value);
+        const lines = isProse(key) ? rich.read(area) : toLines(area.value);
         if (lines.length && lines.join('\n') !== fallback) next[key] = lines; else delete next[key];
       });
       run(async () => {
         await reading;
         if (photo) next.photo = [photo]; else delete next.photo;
+        if (new Blob([JSON.stringify(next)]).size > 195000) throw new Error('Nội dung quá dài để lưu. Hãy bớt bảng hoặc định dạng rồi lưu lại.');
         const table = auth.client.from(DRAFTS);
         const saved = check(await (draft
           ? table.update({content: next}).eq('drug_id', d.id).eq('revision', draft.revision).select('drug_id')
@@ -663,6 +670,7 @@
     detail.querySelectorAll('.dl-body, .dl-expand, :scope > .dl-missing').forEach((x) => x.remove());
     box.querySelector('.dl-actions').replaceWith(form);
     areas.forEach(([, area]) => grow(area));
+    form.prepend(rich.toolbar(form, () => { dirty = true; }));
   }
 
   input.addEventListener('input', runSearch);
