@@ -63,7 +63,7 @@
 
   const PHARMACY_LIBRARY = Object.freeze({
     styles: ['assets/pharmacy-library.css?v=20261215-bulletin-publication-mobile-tabs','assets/pharmacy-home.css?v=20261201-shared-header'],
-    scripts: ['assets/pharmacy-library.js?v=20261228-loc-danh-muc','assets/pharmacy-home.js?v=20261201-portal']
+    scripts: ['assets/pharmacy-library.js?v=20261228-actrapid','assets/pharmacy-home.js?v=20261201-portal']
   });
   const FEATURE_BUNDLES = Object.freeze({
     home: PHARMACY_LIBRARY,
@@ -71,7 +71,7 @@
     'thong-tin-thuoc': PHARMACY_LIBRARY,
     'huong-dan-su-dung': {
       styles: [...PHARMACY_LIBRARY.styles, 'assets/drug-lookup.css?v=20261227l'],
-      scripts: [...PHARMACY_LIBRARY.scripts, 'assets/drug-catalog.js?v=20261228-loc-danh-muc', 'assets/drug-lookup.js?v=20261227l']
+      scripts: [...PHARMACY_LIBRARY.scripts, 'assets/drug-catalog.js?v=20261228-actrapid', 'assets/drug-lookup.js?v=20261227l']
     },
     'cap-cuu-phan-ve': {
       styles: [],
@@ -112,7 +112,7 @@
         'assets/rx-official-sources.js?v=20260819-rx-official-v1',
         'assets/interaction-regulatory-data.js?v=20260817-rx-regulatory-v2',
         'assets/renal_database_20260723.js?v=20260723-renal-only-v4',
-        'assets/inpatient_medicines_20260707.js?v=20261228-loc-danh-muc',
+        'assets/inpatient_medicines_20260707.js?v=20261228-actrapid',
         'assets/inpatient-drug-identity.js?v=20261118-stock-ids',
         'assets/inpatient-order-review.js?v=20261118-stock-ids'
       ]
@@ -136,7 +136,7 @@
     'pediatric-dose': {
       styles: ['assets/stock_clinical_tools.css?v=20261118-pediatric-catalog'],
       scripts: [
-        'assets/stock_clinical_data_20260814.js?v=20261228-loc-danh-muc',
+        'assets/stock_clinical_data_20260814.js?v=20261228-actrapid',
         'assets/stock_pediatric_mic.js?v=20261118-pediatric-catalog',
         'assets/stock_clinical_tools.js?v=20261118-pediatric-catalog'
       ]
@@ -144,7 +144,7 @@
     'injectable-guide': {
       styles: ['assets/injectable_guide.css?v=20260814-content-from-original-v2'],
       scripts: [
-        'assets/injectable_guide_data.js?v=20261228-loc-danh-muc',
+        'assets/injectable_guide_data.js?v=20261228-actrapid',
         'assets/injectable_guide.js?v=20260814-content-from-original-v2'
       ]
     },
@@ -162,8 +162,8 @@
       styles: ['assets/icd-workspace.css?v=20261201-profile-scroll'],
       scripts: [
         'assets/data.js',
-        'assets/inpatient_medicines_20260707.js?v=20261228-loc-danh-muc',
-        'assets/drug_profiles_305_vpmed_20260710.js?v=20261228-loc-danh-muc',
+        'assets/inpatient_medicines_20260707.js?v=20261228-actrapid',
+        'assets/drug_profiles_305_vpmed_20260710.js?v=20261228-actrapid',
         'assets/icd10_verified_profiles_20260710.js',
         'assets/infusion_guide_update_20260709.js',
         'assets/icd10_byt2026_data.js?v=20260824-icd10-bhyt-enable-v1',

@@ -85,7 +85,7 @@ def test_inpatient_ai_identity_is_catalog_grounded_and_not_hardcoded():
     client = (ROOT / 'assets' / 'inpatient-order-review.js').read_text(encoding='utf-8')
     gs = (ROOT / 'apps-script' / 'inpatient-order-review.gs').read_text(encoding='utf-8')
 
-    catalog_asset = 'assets/inpatient_medicines_20260707.js?v=20261228-loc-danh-muc'
+    catalog_asset = 'assets/inpatient_medicines_20260707.js?v=20261228-actrapid'
     identity_asset = 'assets/inpatient-drug-identity.js?v=20261118-stock-ids'
     review_asset = 'assets/inpatient-order-review.js?v=20261118-stock-ids'
     inpatient_bundle = shell.split("'inpatient-order': {", 1)[1].split("'petct-dose':", 1)[0]

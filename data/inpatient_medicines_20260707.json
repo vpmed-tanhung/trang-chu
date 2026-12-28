@@ -100,7 +100,7 @@
   {
     "code": "TD30-003631",
     "name": "Actrapid",
-    "active": "Insulin analog tác dụng nhanh, ngắn (Aspart, Lispro, Glulisine)",
+    "active": "Insulin người tác dụng nhanh, ngắn",
     "pack": "Hộp chứa 1 lọ x 10ml",
     "route": "Tiêm",
     "routeBHYT": "2.10",
@@ -8843,7 +8843,7 @@
     "name": "Vincain",
     "active": "Procain hydroclorid",
     "pack": "Hộp 100 ống x 2ml",
-    "route": "Uống",
+    "route": "Tiêm",
     "routeBHYT": "2.10",
     "regNumber": "893114470724",
     "concentration": "",

@@ -1519,7 +1519,7 @@
     {
       "code": "TD30-003631",
       "name": "Actrapid",
-      "active": "Insulin analog tác dụng nhanh, ngắn (Aspart, Lispro, Glulisine)",
+      "active": "Insulin người tác dụng nhanh, ngắn",
       "route": "Tiêm",
       "strength": "1000IU/10ml",
       "packs": [

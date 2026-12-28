@@ -139,9 +139,9 @@
     if(dataPromise)return dataPromise;
     setDataState('','Đang chuẩn bị dữ liệu','');
     dataPromise=Promise.all([
-      loadScript('assets/inpatient_medicines_20260707.js?v=20261228-loc-danh-muc',()=>Array.isArray(window.VPMED_INPATIENT_MEDICINES_20260707)),
+      loadScript('assets/inpatient_medicines_20260707.js?v=20261228-actrapid',()=>Array.isArray(window.VPMED_INPATIENT_MEDICINES_20260707)),
       loadScript('assets/service_medicines_20260818.js',()=>Array.isArray(window.VPMED_SERVICE_MEDICINES_20260818)),
-      loadScript('assets/drug_profiles_305_vpmed_20260710.js?v=20261228-loc-danh-muc',()=>Array.isArray(window.VPMED_FULL_DRUG_PROFILES_305)),
+      loadScript('assets/drug_profiles_305_vpmed_20260710.js?v=20261228-actrapid',()=>Array.isArray(window.VPMED_FULL_DRUG_PROFILES_305)),
       loadScript('assets/icd10_verified_profiles_20260710.js',()=>Array.isArray(window.VPMED_VERIFIED_DRUG_PROFILES)),
       loadScript('assets/icd10_code_index_2026.js',()=>Array.isArray(window.VPMED_ICD10_CODE_INDEX_2026)),
       loadScript('assets/icd10_name_map_2026.js',()=>window.VPMED_ICD10_NAME_MAP_2026&&typeof window.VPMED_ICD10_NAME_MAP_2026==='object')

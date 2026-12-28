@@ -550,7 +550,7 @@
       });
       const stock = window.VPMED_INPATIENT_MEDICINES_20260707;
       if (!stock && !stockRequest) {
-        stockRequest = import('./inpatient_medicines_20260707.js?v=20261228-loc-danh-muc').catch(() => {stockError=true;}).then(portalSearch);
+        stockRequest = import('./inpatient_medicines_20260707.js?v=20261228-actrapid').catch(() => {stockError=true;}).then(portalSearch);
       }
       group('Thuốc nội trú',(stock || []).filter(m => matches([m.name,m.active,m.code,m.strength].join(' '))),
         m => button([m.name,m.strength,m.active].filter(Boolean).join(' · '),'',() => openMedicine(m)));
