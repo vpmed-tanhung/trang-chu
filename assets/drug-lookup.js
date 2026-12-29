@@ -373,14 +373,43 @@
 
   // Ảnh nằm ngay trong nội dung thuốc (data URL) nên được lưu, duyệt và gỡ cùng một lần với chữ.
   const PHOTO_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
-  const PHOTO_LIMIT = 100000; // cả bản ghi thuốc bị giới hạn 200.000 byte
-  const photoOf = (content) => (PHOTO_RE.test(content.photo?.[0] || '') ? content.photo[0] : '');
+  const PHOTO_LIMIT = 100000; // mỗi ảnh sau khi thu nhỏ
+  const PHOTO_MAX = 6;
+  const SIZE_LIMIT = 1500000; // cả bản ghi gồm chữ và ảnh (CSDL cho tối đa 2.000.000 byte)
+  const photosOf = (content) => (content.photo || []).filter((x) => PHOTO_RE.test(x || '')).slice(0, PHOTO_MAX);
 
   function photoImage(src, alt) {
     const img = el('img');
     img.src = src;
     img.alt = alt;
     return img;
+  }
+
+  // Một khung ảnh lớn, bên dưới là các ảnh nhỏ để bấm chuyển.
+  function gallery(photos, name) {
+    const box = el('div', 'dl-gallery');
+    const media = el('div', 'dl-media');
+    box.append(media);
+    if (!photos.length) {
+      media.append(el('span', 'dl-pill', '💊'), el('small', '', 'Chưa có ảnh sản phẩm'));
+      return box;
+    }
+    const thumbs = el('div', 'dl-thumbs');
+    const pick = (index) => {
+      media.replaceChildren(photoImage(photos[index], `Ảnh sản phẩm ${name}${photos.length > 1 ? ` (${index + 1}/${photos.length})` : ''}`));
+      [...thumbs.children].forEach((x, i) => x.setAttribute('aria-pressed', String(i === index)));
+    };
+    if (photos.length > 1) {
+      photos.forEach((src, i) => {
+        const thumb = button('dl-thumb', '', () => pick(i));
+        thumb.setAttribute('aria-label', `Xem ảnh ${i + 1}`);
+        thumb.append(photoImage(src, ''));
+        thumbs.append(thumb);
+      });
+      box.append(thumbs);
+    }
+    pick(0);
+    return box;
   }
 
   async function shrinkPhoto(file) {
@@ -435,9 +464,7 @@
     const shown = (pending ? draft.content : published?.content) || {};
 
     const head = el('header', 'dl-head');
-    const media = el('div', 'dl-media');
-    if (photoOf(shown)) media.append(photoImage(photoOf(shown), `Ảnh sản phẩm ${name}`));
-    else media.append(el('span', 'dl-pill', '💊'), el('small', '', 'Chưa có ảnh sản phẩm'));
+    const media = gallery(photosOf(shown), name);
     const info = el('div');
     info.append(el('h3', 'dl-title', shown.title?.join(' ') || titleOf(d)), el('p', 'dl-active', shown.subtitle?.join(' ') || d.active));
     if (published && !pending) {
@@ -606,28 +633,52 @@
       form.append(wrap);
       areas.push([key, area, fallback]);
     };
-    let photo = photoOf(content);
-    const frame = el('div', 'dl-photo');
+    const photos = photosOf(content);
+    const frame = el('div', 'dl-photos');
     const picker = el('input');
     picker.type = 'file';
     picker.accept = 'image/*';
-    const drop = button('dl-copy', 'Xoá ảnh', () => { photo = ''; picker.value = ''; dirty = true; preview(); });
+    picker.multiple = true;
+    const changed = () => { dirty = true; preview(); };
     const preview = () => {
-      frame.replaceChildren(...(photo ? [photoImage(photo, 'Ảnh đã chọn')] : []));
-      drop.hidden = !photo;
+      frame.replaceChildren(...photos.map((src, i) => {
+        const card = el('div', 'dl-photo');
+        const tools = el('div', 'dl-photo-tools');
+        const move = (to) => { photos.splice(to, 0, ...photos.splice(i, 1)); changed(); };
+        const left = button('dl-copy', '◀', () => move(i - 1));
+        left.setAttribute('aria-label', `Đưa ảnh ${i + 1} lên trước`);
+        left.disabled = i === 0;
+        const right = button('dl-copy', '▶', () => move(i + 1));
+        right.setAttribute('aria-label', `Đưa ảnh ${i + 1} ra sau`);
+        right.disabled = i === photos.length - 1;
+        const drop = button('dl-copy', 'Xoá', () => { photos.splice(i, 1); changed(); });
+        drop.setAttribute('aria-label', `Xoá ảnh ${i + 1}`);
+        tools.append(left, right, drop);
+        card.append(photoImage(src, `Ảnh ${i + 1}`), el('small', '', i === 0 ? 'Ảnh chính' : `Ảnh ${i + 1}`), tools);
+        return card;
+      }));
     };
     let reading = Promise.resolve();
     picker.onchange = () => {
-      const file = picker.files[0];
-      if (!file) return;
+      const files = [...picker.files];
+      picker.value = '';
+      if (!files.length) return;
       dirty = true;
-      reading = shrinkPhoto(file).then((data) => { photo = data; preview(); },
-        () => { picker.value = ''; say('Không đọc được ảnh này. Vui lòng chọn ảnh JPG hoặc PNG.'); });
+      // Đọc lần lượt để giữ đúng thứ tự chọn, và để lần chọn sau không chen vào lần trước.
+      reading = reading.then(async () => {
+        const problems = [];
+        for (const file of files) {
+          if (photos.length >= PHOTO_MAX) { problems.push(`Mỗi thuốc tối đa ${PHOTO_MAX} ảnh.`); break; }
+          try { photos.push(await shrinkPhoto(file)); preview(); }
+          catch (error) { problems.push(`Không đọc được ảnh “${file.name}”. Vui lòng chọn ảnh JPG hoặc PNG.`); }
+        }
+        if (problems.length) say(problems.join(' '));
+      });
     };
     preview();
-    const pickLabel = el('label', '', 'Ảnh sản phẩm (chụp hoặc chọn từ máy)');
+    const pickLabel = el('label', '', `Chọn một hoặc nhiều ảnh (tối đa ${PHOTO_MAX})`);
     pickLabel.append(picker);
-    form.append(el('h4', '', 'Ảnh sản phẩm'), pickLabel, frame, drop);
+    form.append(el('h4', '', 'Ảnh sản phẩm'), pickLabel, frame);
     form.append(el('h4', '', 'Tiêu đề'));
     field('title', 'Tên thuốc – hàm lượng', titleOf(d));
     field('subtitle', 'Dòng hoạt chất dưới tiêu đề', d.active);
@@ -658,12 +709,16 @@
       });
       run(async () => {
         await reading;
-        if (photo) next.photo = [photo]; else delete next.photo;
-        if (new Blob([JSON.stringify(next)]).size > 195000) throw new Error('Nội dung quá dài để lưu. Hãy bớt bảng hoặc định dạng rồi lưu lại.');
+        if (photos.length) next.photo = photos; else delete next.photo;
+        if (new Blob([JSON.stringify(next)]).size > SIZE_LIMIT) throw new Error('Nội dung quá lớn để lưu. Hãy bớt ảnh hoặc bảng rồi lưu lại.');
         const table = auth.client.from(DRAFTS);
-        const saved = check(await (draft
+        const result = await (draft
           ? table.update({content: next}).eq('drug_id', d.id).eq('revision', draft.revision).select('drug_id')
-          : table.insert({drug_id: d.id, content: next}).select('drug_id')));
+          : table.insert({drug_id: d.id, content: next}).select('drug_id'));
+        if (/content_check/.test(result.error?.message || '')) {
+          throw new Error('Cơ sở dữ liệu chưa cho lưu nhiều ảnh. Cần chạy một lần file supabase/nang_gioi_han_anh_thuoc.sql, hoặc bớt ảnh rồi lưu lại.');
+        }
+        const saved = check(result);
         if (!saved.length) throw new Error('Người khác vừa sửa thuốc này. Hãy chép lại phần đã sửa rồi tải lại trang.');
       });
     };
