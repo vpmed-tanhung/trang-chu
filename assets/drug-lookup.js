@@ -180,12 +180,25 @@
     importButton.disabled = true;
     try {
       const ids = new Set(drugs.map((d) => d.id));
-      const rows = JSON.parse(await file.text()).drafts.filter((r) => ids.has(r.drug_id))
-        .map((r) => ({drug_id: r.drug_id, content: r.content}));
+      const rows = JSON.parse(await file.text()).drafts.filter((r) => ids.has(r.drug_id));
+      let added = 0, filled = 0;
       for (let i = 0; i < rows.length; i += 50) {
-        check(await auth.client.from(DRAFTS).upsert(rows.slice(i, i + 50), {onConflict: 'drug_id', ignoreDuplicates: true}));
+        const part = rows.slice(i, i + 50);
+        const found = check(await auth.client.from(DRAFTS).select('drug_id,revision,content').in('drug_id', part.map((r) => r.drug_id)));
+        const current = new Map(found.map((r) => [r.drug_id, r]));
+        const fresh = part.filter((r) => !current.has(r.drug_id))
+          .map((r) => ({drug_id: r.drug_id, content: mergeDraft(r.base || {}, r) || r.content}));
+        if (fresh.length) check(await auth.client.from(DRAFTS).upsert(fresh, {onConflict: 'drug_id', ignoreDuplicates: true}));
+        added += fresh.length;
+        // Chỉ tệp có "base" mới bổ sung vào bản nháp cũ; thuốc đã duyệt thì không đụng tới.
+        for (const r of part.filter((x) => x.base && current.has(x.drug_id) && !approved.has(x.drug_id))) {
+          const old = current.get(r.drug_id);
+          const next = mergeDraft(old.content, r);
+          if (!next) continue;
+          filled += check(await auth.client.from(DRAFTS).update({content: next}).eq('drug_id', r.drug_id).eq('revision', old.revision).select('drug_id')).length;
+        }
       }
-      say(`Đã nhập ${rows.length} thuốc. Bản nháp đã có trước đó được giữ nguyên.`);
+      say(`Đã thêm ${added} bản nháp mới, bổ sung ${filled} bản nháp cũ. Phần đã sửa tay và thuốc đã duyệt được giữ nguyên.`);
     } catch (error) { say(`Không nhập được: ${error.message}`); }
     importButton.disabled = false;
     await load();
@@ -262,6 +275,22 @@
     ['Tác dụng phụ', [['adverseEffects', '']]],
     ['Tương tác thuốc', [['interactions', '']]],
     ['Cách bảo quản', [['storage', '']]]];
+  // Gộp bản nhập vào nội dung đang có: chỉ thay mục đang trống hoặc còn y nguyên bản trích trước (row.base).
+  // Trả về null nếu không có gì thay đổi.
+  function mergeDraft(content, row) {
+    const next = {...content};
+    let changed = false;
+    Object.entries(row.content).forEach(([key, value]) => {
+      if (key === 'editorNote') return;
+      const now = JSON.stringify(next[key] || []);
+      const untouched = !next[key]?.length || now === JSON.stringify(row.base?.[key]);
+      if (untouched && now !== JSON.stringify(value)) { next[key] = value; changed = true; }
+    });
+    if (!changed) return null;
+    next.editorNote = [...new Set([...(content.editorNote || []), ...(row.content.editorNote || [])])];
+    return next;
+  }
+
   const hasContent = (content) => SECTIONS.some(([, fields]) => fields.some(([key]) => content[key]?.length));
 
   // Bảng thông tin chung: [trường, nhãn, giá trị sẵn có trong danh mục]. Dược sĩ sửa được từng dòng.
